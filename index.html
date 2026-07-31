@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy Birthday</title>
+<!-- what the message preview shows when the link is sent. deliberately no
+     og:image — the only images here are the surprise, and a preview card
+     would put his baby photo on the lock screen before he opens it. -->
+<meta name="description" content="Open this one when you've got a minute.">
+<meta property="og:title" content="Happy Birthday">
+<meta property="og:description" content="Open this one when you've got a minute.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#E9DCC1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ---- palette ----
+       deeper ink and a truer vermilion. the old #C63F2C sat halfway between
+       brick and coral and read muddy against the tan; pulling it toward red
+       and dropping the ink two steps buys the contrast the display type needs. */
+    --bg:#E9DCC1; --surface:#FFFCF6; --text:#130F0C;
+    --ink-soft:rgba(19,15,12,.62);
+    --red:#C63F2C; --gold:#D9A94A;
+    --line:rgba(198,63,44,.20); --rule:rgba(19,15,12,.13);
+
+    /* ---- type scale ----
+       one modular ramp instead of a per-page guess. every headline on the site
+       now lands on one of these five steps, so the pages read as one magazine
+       rather than fifteen separate posters. */
+    --t-display:clamp(2.2rem,9.4vw,4rem);
+    --t-xl:clamp(1.85rem,8vw,3rem);
+    --t-lg:clamp(1.45rem,6.4vw,2.15rem);
+    --t-md:clamp(1.15rem,5vw,1.5rem);
+    --t-sm:clamp(.95rem,3.7vw,1.08rem);
+    --t-label:clamp(.6rem,2.5vw,.7rem);
+    --track-label:.26em;
+
+    /* ---- motion ---- */
+    --ease:cubic-bezier(.22,.75,.28,1);
+    --ease-pop:cubic-bezier(.2,1.25,.35,1);
+
+    /* one shared column width — every text block wraps inside the same measure
+       so their edges line up down the page instead of each floating at its own */
+    --measure:min(82vw,27rem);
+    --pad-x:clamp(26px,7vw,44px);}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Cormorant Garamond',serif;color:var(--text);
+    background:var(--bg);min-height:100%;overflow:hidden;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+
+  /* dvh, not vh — mobile browser chrome was eating the bottom of every screen,
+     which is what the pile of max-height media queries downstream was patching */
+  .screen{position:fixed;inset:0;height:100dvh;opacity:0;pointer-events:none;transition:opacity .7s ease;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:clamp(58px,9vh,84px) var(--pad-x) clamp(84px,12vh,104px);text-align:center;overflow:hidden;
+    background:radial-gradient(125% 92% at 50% 0%, #F4EAD4 0%, var(--bg) 46%, #DDCCA9 100%);}
+  .screen.active{opacity:1;pointer-events:auto;}
+  /* thin hairline frame */
+  .screen::before{content:"";position:absolute;inset:16px;z-index:4;pointer-events:none;
+    border:1px solid var(--line);border-radius:2px;}
+  /* subtle grain so the background doesn't read as flat white */
+  .screen::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    opacity:.05;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  /* atmosphere, not decoration — at .4 opacity these sat on top of the type
+     and read as clip art. they belong in the paper, behind everything. */
+  .heart{position:absolute;bottom:-40px;color:var(--red);opacity:0;filter:blur(.4px);
+    animation:floatUp linear infinite;pointer-events:none;z-index:0;}
+  @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0;}
+    14%{opacity:.16;}86%{opacity:.16;}100%{transform:translateY(-112vh) rotate(40deg);opacity:0;}}
+
+  @keyframes rise{to{opacity:1;transform:none;}}
+  @keyframes fade{to{opacity:1;}}
+
+  /* every headline on the site wraps evenly instead of dropping a one-word
+     orphan onto its own line — the single biggest typographic tell there was */
+  h1,h2,.bigline,.popline,.askline,.line2,.line3,.line4,.setup,.acap,.say,.resp2{text-wrap:balance;}
+  p,.subline{text-wrap:pretty;}
+
+  .back{position:absolute;top:clamp(26px,4.4vh,38px);left:var(--pad-x);z-index:7;cursor:pointer;opacity:0;
+    display:flex;align-items:center;gap:9px;padding:6px 2px;
+    font-family:'Jost',sans-serif;font-size:var(--t-label);letter-spacing:var(--track-label);
+    text-transform:uppercase;color:var(--ink-soft);animation:fade 1s ease .4s forwards;
+    transition:color .3s ease,gap .3s var(--ease);}
+  .back:hover{color:var(--red);gap:13px;}
+  .back .arw{font-size:1rem;line-height:1;}
+  .next{position:absolute;bottom:clamp(30px,5vh,44px);left:0;right:0;z-index:6;cursor:pointer;opacity:0;}
+  .next.show{animation:fade 1s ease forwards;}
+  #p1 .next{animation:fade 1.2s ease 2.4s forwards;}
+  .next .line{width:1px;height:26px;background:var(--red);margin:0 auto 11px;opacity:.55;
+    transform-origin:top;animation:tickDown 2.6s var(--ease) infinite;}
+  @keyframes tickDown{0%,100%{transform:scaleY(1);opacity:.55;}50%{transform:scaleY(1.35);opacity:.9;}}
+  .next span{font-family:'Jost',sans-serif;font-weight:400;font-size:var(--t-label);
+    letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft);
+    transition:color .3s ease;}
+  .next:hover span{color:var(--red);}
+
+  /* ===================== PAGE 1 ===================== */
+  /* the photo is a print, so it gets a print's proportions: a wide bottom
+     margin like a real darkroom border, not the even 16px box it had */
+  #p1 .frame{position:relative;z-index:1;background:var(--surface);padding:13px 13px 34px;border-radius:1px;
+    box-shadow:0 26px 52px rgba(19,15,12,.16),0 4px 10px rgba(19,15,12,.07);
+    margin-bottom:clamp(24px,4.2vh,38px);transform-origin:50% 100%;
+    opacity:0;transform:translateY(22px) rotate(-1.4deg) scale(.97);
+    animation:frameIn 1.5s cubic-bezier(.2,.7,.2,1) .35s forwards;}
+  @keyframes frameIn{to{opacity:1;transform:translateY(0) rotate(-1.4deg) scale(1);}}
+  #p1 .keyline{padding:0;border:1px solid rgba(19,15,12,.1);}
+  /* object-position, not the default 50% 50% — the source photo is nearly 1:2,
+     so a centred 3:4 crop cut straight through his forehead */
+  #p1 .frame img,#p1 .frame .ph{display:block;height:min(42vh,520px);width:auto;max-width:74vw;
+    aspect-ratio:3/4;object-fit:cover;object-position:50% 30%;filter:saturate(.96) contrast(1.03);}
+  /* caption in the print's bottom border. kept short and nowrap on purpose —
+     the longer version wrapped to two lines inside a 375px frame and the
+     second line climbed back over the photo. */
+  #p1 .frame::after{position:absolute;
+    left:0;right:0;bottom:12px;font-family:'Jost',sans-serif;font-size:.56rem;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);opacity:.85;
+    white-space:nowrap;overflow:hidden;}
+  .ph{background:repeating-linear-gradient(45deg,#e8e0d2,#e8e0d2 16px,#ddd4c4 16px,#ddd4c4 32px);}
+  #p1 h1{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;}
+  /* 30ch, not 22 — at the tighter measure this ran as three stubby centred
+     lines and stopped reading as one sentence. it should flow, then land. */
+  #p1 .setup{font-weight:500;line-height:1.34;font-size:var(--t-lg);letter-spacing:.01em;max-width:30ch;
+    color:var(--text);opacity:0;transform:translateY(16px);animation:rise 1.4s ease 1.05s forwards;}
+  #p1 .pop{margin-top:.38em;font-family:'Archivo Black',sans-serif;font-weight:400;
+    font-size:var(--t-display);letter-spacing:-.025em;
+    line-height:1;color:var(--red);
+    opacity:0;transform:translateY(10px);animation:rise 1.6s ease 1.95s forwards;}
+
+  /* ===================== PAGE 2 ===================== */
+  .sticker{position:absolute;z-index:1;border:3px solid var(--surface);object-fit:cover;
+    box-shadow:0 10px 22px rgba(19,15,12,.18);opacity:0;transform:scale(0) rotate(var(--r,0deg));}
+  #p2.play .sticker{animation:stick .55s cubic-bezier(.2,1.4,.4,1) forwards;}
+  /* the stickers are position:absolute, so a percentage padding here would
+     resolve against the screen width, not the sticker — size the svg instead */
+  .stickerDoodle{display:grid;place-items:center;background:var(--surface);}
+  .stickerDoodle svg{width:62%;height:62%;display:block;}
+  @keyframes stick{to{opacity:1;transform:scale(1) rotate(var(--r,0deg));}}
+  #p2 .line2{position:relative;z-index:3;font-weight:500;line-height:1.34;font-size:var(--t-lg);
+    letter-spacing:.01em;max-width:var(--measure);color:var(--text);
+    opacity:0;transform:translateY(14px);}
+  #p2.play .line2{animation:rise 1.4s ease .4s forwards;}
+
+  /* 26 ticks, one per year, scaled up so this reads as the centerpiece of
+     the page rather than a footnote under the headline. last 8 are hers.
+     margins are asymmetric on purpose: the chart hangs off the sentence above
+     it, so it sits closer to the line it belongs to than to the void below. */
+  /* the two labels hang below the rail on absolute positioning, so the flex
+     box the screen centres on stopped 38px short of the art and the whole
+     page sat high. the padding hands that space back to the layout. */
+  #p2 .years{position:relative;z-index:1;width:min(84vw,28rem);
+    margin:clamp(30px,5vh,44px) 0 0;padding-bottom:46px;}
+  #p2 .rail{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:64px;}
+  #p2 .glow{position:absolute;right:0;bottom:-6px;width:32%;height:70px;border-radius:50px 50px 0 0;
+    background:radial-gradient(ellipse at bottom, rgba(198,63,44,.18) 0%, transparent 72%);
+    opacity:0;pointer-events:none;}
+  #p2.play .glow{animation:fade 1.2s ease 1.6s forwards;}
+  #p2 .tick{width:2px;height:18px;background:var(--text);border-radius:1px;
+    opacity:0;transform:scaleY(.3);transform-origin:bottom;}
+  #p2.play .tick{animation:tickIn .45s var(--ease-pop) forwards;}
+  @keyframes tickIn{to{opacity:.22;transform:scaleY(1);}}
+  /* flat red, no gradient or glow — eight bars at 3px with a blur behind them
+     merged into one smeared block at phone width instead of reading as years */
+  #p2 .tick.mine{background:var(--red);height:52px;width:3px;border-radius:1.5px;}
+  #p2.play .tick.mine{animation:tickMine .45s var(--ease-pop) forwards;}
+  @keyframes tickMine{to{opacity:1;transform:scaleY(1);}}
+  #p2 .baseline{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--rule);
+    transform:scaleX(0);transform-origin:left;}
+  #p2.play .baseline{animation:railDraw 1.1s cubic-bezier(.3,.7,.3,1) .5s forwards;}
+  @keyframes railDraw{to{transform:scaleX(1);}}
+  /* spans the last 8 of 26 ticks: tick 19 sits at 18/25 of the rail */
+  #p2 .brace{position:absolute;left:72%;right:0;bottom:-12px;height:10px;
+    border:1.5px solid var(--red);border-top:none;border-radius:0 0 3px 3px;opacity:0;}
+  #p2.play .brace{animation:fade .8s ease 2.1s forwards;}
+  /* tracked sans caps, not the display face — these are chart labels, and
+     Archivo Black at .92rem made them shout louder than the headline */
+  #p2 .mineLabel{position:absolute;bottom:-38px;right:0;font-family:'Jost',sans-serif;font-weight:500;
+    letter-spacing:var(--track-label);text-transform:uppercase;font-size:var(--t-label);
+    color:var(--red);opacity:0;white-space:nowrap;}
+  #p2.play .mineLabel{animation:fade .9s ease 2.3s forwards;}
+
+  /* ===================== PAGE 3 (slide from right) ===================== */
+  #p3 .spark{position:absolute;z-index:1;color:var(--gold);opacity:0;pointer-events:none;}
+  #p3.play .spark{animation:twinkle 2.6s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.5);}50%{opacity:.85;transform:scale(1);}}
+  /* soft glow halo behind the flyer */
+  #p3 .halo{position:absolute;top:42%;left:50%;z-index:1;width:min(70vw,420px);height:min(70vw,420px);
+    transform:translate(-50%,-50%) scale(.6);opacity:0;border-radius:50%;
+    background:radial-gradient(circle, rgba(236,208,111,.55) 0%, rgba(236,208,111,.18) 45%, transparent 70%);
+    filter:blur(8px);}
+  #p3.play .halo{animation:haloIn 1.4s ease 1.1s forwards;}
+  @keyframes haloIn{to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+  /* the source cutout ends in a flat horizontal cut across the hem. the mask
+     feathers that edge into the paper so it reads as a dissolve, not a crop. */
+  #p3 .flyer{position:absolute;top:44%;left:50%;z-index:2;
+    height:min(54vh,480px);width:auto;max-width:88vw;object-fit:contain;
+    filter:drop-shadow(0 20px 34px rgba(19,15,12,.18));
+    -webkit-mask-image:linear-gradient(180deg,#000 76%,rgba(0,0,0,.55) 90%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 76%,rgba(0,0,0,.55) 90%,transparent 100%);
+    transform:translate(170%,-50%) rotate(-6deg);opacity:0;}
+  /* slides in from the right, STOPS, then a soft hover in place */
+  #p3.play .flyer{animation:slideStop 1.5s cubic-bezier(.18,.7,.25,1) .2s forwards, hover 5s ease-in-out 1.7s infinite;}
+  @keyframes slideStop{0%{opacity:0;transform:translate(170%,-50%) rotate(-6deg);}
+    35%{opacity:1;} 100%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg);}}
+  @keyframes hover{0%,100%{transform:translate(-50%,-50%) rotate(-4deg);}
+    50%{transform:translate(-50%,-53%) rotate(-2.5deg);}}
+  #p3 .flyEmoji{display:grid;place-items:center;font-size:130px;height:min(54vh,480px);}
+  #p3 .trail{position:absolute;z-index:1;color:var(--gold);opacity:0;pointer-events:none;}
+  #p3.play .trail{animation:poof 1.2s ease forwards;}
+  @keyframes poof{0%{opacity:0;transform:scale(.3);}25%{opacity:.95;transform:scale(1);}
+    100%{opacity:0;transform:scale(.5) translateX(-10px);}}
+  #p3 .line3{position:absolute;left:0;right:0;bottom:14%;z-index:3;margin:0 auto;max-width:var(--measure);
+    font-weight:500;font-size:var(--t-lg);line-height:1.28;letter-spacing:.01em;color:var(--text);
+    opacity:0;transform:translateY(14px);padding:0 var(--pad-x);}
+  #p3.play .line3{animation:rise 1.3s ease 1s forwards;}
+  #p3 .line3 em{display:block;margin-top:.2em;font-style:normal;font-family:'Archivo Black',sans-serif;
+    font-size:1.24em;letter-spacing:-.025em;color:var(--red);}
+
+
+  /* ===================== PAGE 4 (STOP!) ===================== */
+  #p4 .flash{position:absolute;inset:0;z-index:6;background:var(--red);opacity:0;pointer-events:none;}
+  #p4.play .flash{animation:flash .55s ease .2s;}
+  @keyframes flash{0%{opacity:0;}14%{opacity:.22;}100%{opacity:0;}}
+  #p4 .jolt{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;}
+  #p4.play .jolt{animation:jolt .5s ease .25s;}
+  @keyframes jolt{0%,100%{transform:translate(0,0);}20%{transform:translate(-9px,5px);}
+    40%{transform:translate(9px,-5px);}60%{transform:translate(-5px,3px);}80%{transform:translate(4px,-2px);}}
+  /* was 94vw — the sign overran the hairline frame by about 8px a side, which
+     reads as a mistake rather than a bleed. 84vw sits inside it cleanly. */
+  #p4 .signwrap{position:relative;display:grid;place-items:center;
+    width:min(84vw,430px);height:min(84vw,430px);margin-bottom:22px;}
+  #p4 .sign{position:absolute;width:min(84vw,430px);height:min(84vw,430px);opacity:0;transform:scale(.3) rotate(-8deg);}
+  #p4.play .sign{animation:signIn .55s cubic-bezier(.2,1.4,.3,1) .25s forwards;}
+  @keyframes signIn{to{opacity:1;transform:scale(1) rotate(0);}}
+  #p4 .sign svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 18px rgba(19,15,12,.22));}
+  #p4 .stopbig{position:relative;font-family:'Archivo Black',sans-serif;font-size:min(19vw,105px);
+    line-height:.9;color:var(--red);letter-spacing:-.035em;
+    text-shadow:0 3px 0 rgba(19,15,12,.1);
+    opacity:0;transform:scale(3) rotate(-4deg);}
+  #p4.play .stopbig{animation:slam .55s cubic-bezier(.2,1.3,.3,1) .25s forwards;}
+  @keyframes slam{0%{opacity:0;transform:scale(3) rotate(-4deg);}
+    70%{opacity:1;transform:scale(.92) rotate(2deg);}100%{opacity:1;transform:scale(1) rotate(-2deg);}}
+  #p4 .line4{position:relative;z-index:3;font-weight:500;font-size:var(--t-lg);line-height:1.2;
+    letter-spacing:.01em;white-space:nowrap;color:var(--text);
+    opacity:0;transform:translateY(14px);}
+  #p4.play .line4{animation:rise 1s ease 1.05s forwards;}
+
+
+  /* ===================== PAGE 5 (car sketch) ===================== */
+  #p5 .carwrap{position:relative;z-index:1;width:100%;height:min(46vh,400px);margin-bottom:14px;}
+  #p5 .carSketch{position:absolute;top:50%;left:50%;width:min(96vw,520px);height:auto;
+    transform:translate(-50%,-50%);opacity:0;}
+  #p5.play .carSketch{animation:driveAcross 2.6s cubic-bezier(.35,.6,.25,1) .2s forwards;}
+  @keyframes driveAcross{
+    0%{opacity:0;transform:translate(calc(-50% + 150vw),-50%) rotate(2deg);}
+    9%{opacity:1;}
+    70%{opacity:1;transform:translate(-50%,-53%) rotate(-1deg);}
+    85%{transform:translate(-50%,-47%) rotate(0.6deg);}
+    100%{opacity:1;transform:translate(-50%,-50%) rotate(0deg);}
+  }
+  #p5.play .wheelL, #p5.play .wheelR{animation:spinWheel 2.6s linear .2s forwards;}
+  @keyframes spinWheel{to{transform:rotate(1080deg);}}
+
+  #p5 .dust{position:absolute;bottom:18%;border-radius:50%;background:rgba(19,15,12,.16);
+    opacity:0;pointer-events:none;}
+  #p5.play .dust{animation:puff 1.4s ease-out forwards;}
+  @keyframes puff{0%{opacity:0;transform:scale(.3);}20%{opacity:.5;}100%{opacity:0;transform:scale(1.6) translateY(-6px);}}
+
+  #p5 .ride5{position:relative;z-index:1;display:flex;flex-wrap:nowrap;align-items:baseline;
+    justify-content:center;white-space:nowrap;}
+  #p5 .ride5 .l1{font-weight:500;font-size:var(--t-md);letter-spacing:.005em;
+    color:var(--text);
+    opacity:0;transform:translate(-26px,8px) rotate(-4deg);}
+  #p5.play .ride5 .l1{animation:swoopIn 1s cubic-bezier(.22,.75,.24,1) 1.5s forwards;}
+  #p5 .ride5 .sir{margin-left:.32em;font-family:'Archivo Black',sans-serif;letter-spacing:-.025em;
+    font-size:calc(var(--t-md) * 1.28);color:var(--red);
+    opacity:0;transform:translate(26px,8px) rotate(4deg);}
+  #p5.play .ride5 .sir{animation:swoopIn 1s cubic-bezier(.22,.75,.24,1) 1.9s forwards;}
+  @keyframes swoopIn{
+    0%{opacity:0;}
+    45%{opacity:1;}
+    100%{opacity:1;transform:translate(0,0) rotate(0);}
+  }
+
+  /* ===================== PAGE 6 (choice) ===================== */
+  #p6 .ask6{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
+    margin-bottom:44px;}
+  #p6 .line6{font-family:'Archivo Black',sans-serif;line-height:1.08;font-size:var(--t-xl);
+    letter-spacing:-.03em;color:var(--red);
+    opacity:0;transform:translateY(14px);}
+  #p6.play .line6{animation:rise 1.1s ease .3s forwards;}
+
+  .choices{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;
+    width:min(84vw,360px);}
+  .choice{font-family:'Jost',sans-serif;font-weight:400;font-size:var(--t-sm);letter-spacing:.14em;
+    text-transform:uppercase;
+    padding:18px 22px;border-radius:2px;border:1px solid var(--rule);
+    background:var(--surface);color:var(--text);cursor:pointer;
+    opacity:0;transform:translateY(14px);
+    transition:background .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease),
+      transform .15s ease,box-shadow .35s var(--ease);
+    box-shadow:0 6px 16px rgba(19,15,12,.05);}
+  .choice:hover{background:var(--red);border-color:var(--red);color:var(--surface);
+    box-shadow:0 12px 26px rgba(198,63,44,.22);}
+  .choice:active{transform:scale(.98);}
+  .choice.selected{background:var(--red);border-color:var(--red);color:var(--surface);}
+  #p6.play .choice{animation:rise 1s ease forwards;}
+  #p6.play .choice:nth-child(1){animation-delay:1.05s;}
+  #p6.play .choice:nth-child(2){animation-delay:1.25s;}
+  #p6.play .choice:nth-child(3){animation-delay:1.45s;}
+
+  .toast{position:fixed;left:50%;bottom:clamp(92px,14vh,120px);z-index:20;
+    background:var(--text);color:#F5EBD6;padding:13px 24px;border-radius:2px;
+    font-family:'Jost',sans-serif;font-size:.76rem;letter-spacing:.07em;text-align:center;
+    max-width:80vw;box-shadow:0 14px 34px rgba(19,15,12,.28);
+    opacity:0;pointer-events:none;transform:translate(-50%,10px);
+    transition:opacity .4s ease, transform .4s ease;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* short screens: step the whole scale down one notch and shrink the art,
+     instead of re-declaring a font-size for every headline on the site.
+     one place to tune, and nothing can drift out of the ramp. */
+  /* 820, not 700 — a 1280x800 laptop is a *short* screen for this layout, and
+     at the full scale page one's headline ran straight into CONTINUE. phones
+     in portrait (844+) still get the full scale. */
+  @media (max-height:820px){
+    :root{
+      --t-display:clamp(2.1rem,9vw,3.4rem);
+      --t-xl:clamp(1.6rem,7vw,2.4rem);
+      --t-lg:clamp(1.3rem,5.6vw,1.8rem);
+      --t-md:clamp(1.05rem,4.4vw,1.3rem);
+    }
+    #p1 .frame img,#p1 .frame .ph{height:min(38vh,400px);}
+    #p1 .frame{padding:10px 10px 28px;margin-bottom:18px;}
+    #p3 .flyer{height:min(44vh,400px);}
+    #p4 .signwrap{width:min(84vw,360px);height:min(84vw,360px);}
+    #p4 .stopbig{font-size:min(16vw,82px);}
+    #p5 .carwrap{height:min(32vh,250px);}#p5 .carSketch{width:min(80vw,350px);}
+  }
+
+  /* wider screens: only the art needs a bigger box — the type scale already
+     tops out on its own clamps, so it no longer gets a second set of sizes */
+  @media (min-width:820px){
+    /* stays vh-based: this block sits after the short-screen block and would
+       otherwise win on a wide-but-short laptop and re-introduce the overflow.
+       the photo carries more height on a big screen — at 42vh the display
+       line below it was twice the width of the print and won the page. */
+    #p1 .frame img,#p1 .frame .ph{height:min(52vh,640px);max-width:40vw;}
+    #p1 .setup{max-width:34ch;}
+    #p3 .flyer{height:min(50vh,520px);}
+    #p4 .signwrap{width:min(40vw,440px);height:min(40vw,440px);}
+    #p4 .stopbig{font-size:min(6vw,90px);}
+    #p5 .carwrap{height:min(40vh,380px);}
+    #p5 .carSketch{width:min(48vw,520px);}
+    .choices{width:min(42vw,400px);}
+  }
+
+  /* big screens get one tier up on the middle of the scale. every step maxes
+     out at a phone-tuned ceiling, so on a 1700px display the sentences and
+     stamps sat small and thin in a lot of empty paper and read as dull.
+     the display step is deliberately left alone — it already fills its line.
+     the height condition keeps this away from short laptops, where the
+     step-down block above is the one that has to win. */
+  @media (min-width:1000px) and (min-height:840px){
+    :root{
+      --t-xl:3.3rem;
+      --t-lg:2.4rem;
+      --t-md:1.7rem;
+      --t-sm:1.2rem;
+      --t-label:.72rem;
+      --measure:min(82vw,34rem);
+    }
+    /* pulled in from 52vh so the taller headline below it still clears
+       CONTINUE on a 900px-tall window */
+    #p1 .frame img,#p1 .frame .ph{height:min(46vh,600px);}
+    #p2 .years{width:min(70vw,36rem);}
+    #p10 .stackzone{width:min(40vw,420px);height:min(54vh,480px);}
+  }
+
+  /* ===================== SHARED (act 2) ===================== */
+  .bigline{position:relative;z-index:1;font-weight:500;font-size:var(--t-lg);line-height:1.3;
+    letter-spacing:.01em;max-width:var(--measure);color:var(--text);opacity:0;transform:translateY(16px);}
+  .popline{position:relative;z-index:1;font-family:'Archivo Black',sans-serif;
+    font-size:var(--t-xl);line-height:1.04;letter-spacing:-.03em;color:var(--red);
+    opacity:0;transform:translateY(12px);max-width:var(--measure);}
+  /* these are sentences, not captions. set in 300-weight sans at soft grey
+     they read as fine print under the display type — the serif at a real
+     size gives them the same voice as every other line she actually says. */
+  /* a step below --t-md on purpose: at the full step it sat too close to the
+     line above it and the two serif sizes started competing. */
+  .subline{position:relative;z-index:1;font-family:'Cormorant Garamond',serif;font-weight:500;
+    font-size:calc(var(--t-md) * .86);
+    letter-spacing:.005em;color:var(--text);opacity:0;transform:translateY(10px);
+    max-width:min(var(--measure),34ch);line-height:1.45;}
+  .subline em{font-style:italic;color:var(--red);}
+  .play .r1{animation:rise 1s ease .3s forwards;}
+  .play .r2{animation:rise 1s ease 1s forwards;}
+  .play .r3{animation:rise 1s ease 1.8s forwards;}
+  /* spacing follows relationship: a headline and its own line sit close,
+     a following aside gets air. a flat 20px gap made everything read as equals. */
+  .stack{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .stack .subline{margin-top:8px;}
+
+  /* progress + music.
+     twelve red hearts strung across the top were the loudest thing on every
+     screen and collided with the hairline frame. a hairline rule with a
+     filling segment and a set-in counter does the same job and disappears
+     into the layout the way page furniture should. */
+  /* the rule itself rides the very top edge, full bleed, so it never fights
+     the back link or the hairline frame for the same 30px of corner */
+  .progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:32;pointer-events:none;
+    background:var(--rule);}
+  .progress .fill{display:block;height:100%;width:0;background:var(--red);
+    transition:width .9s var(--ease);}
+  /* the counter takes the empty bottom-left corner, balancing MUSIC top-right */
+  .counter{position:fixed;bottom:clamp(30px,5vh,44px);left:var(--pad-x);z-index:30;pointer-events:none;
+    font-family:'Jost',sans-serif;font-weight:400;font-size:.58rem;letter-spacing:.22em;
+    color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .counter b{font-weight:500;color:var(--red);}
+
+  .music{position:fixed;top:clamp(26px,4.4vh,38px);right:var(--pad-x);z-index:31;cursor:pointer;
+    display:flex;align-items:center;gap:8px;
+    color:var(--ink-soft);font-family:'Jost',sans-serif;font-size:var(--t-label);
+    letter-spacing:var(--track-label);text-transform:uppercase;transition:color .3s ease;}
+  .music:hover{color:var(--red);}
+  .music .disc{width:10px;height:10px;border-radius:50%;border:1.4px dashed var(--red);}
+  .music.playing .disc{animation:discSpin 2.2s linear infinite;}
+  @keyframes discSpin{to{transform:rotate(360deg);}}
+
+  /* ============ P6b — googly eyes ============ */
+  #p6b .eyewrap{display:flex;gap:22px;margin-bottom:34px;position:relative;z-index:1;}
+  #p6b .eye{position:relative;width:88px;height:106px;background:#fff;border:3px solid var(--text);
+    border-radius:50%;display:grid;place-items:center;overflow:hidden;
+    box-shadow:0 14px 30px rgba(19,15,12,.16);opacity:0;transform:scale(0);}
+  #p6b.play .eye:nth-child(1){animation:stick .5s cubic-bezier(.2,1.4,.4,1) .25s forwards;}
+  #p6b.play .eye:nth-child(2){animation:stick .5s cubic-bezier(.2,1.4,.4,1) .4s forwards;}
+  #p6b .pupil{width:34px;height:34px;background:var(--text);border-radius:50%;position:relative;
+    transition:transform .1s linear;}
+  #p6b .pupil::after{content:"";position:absolute;top:6px;left:7px;width:9px;height:9px;background:#fff;border-radius:50%;}
+  #p6b .eye .lid{position:absolute;inset:-2px;background:var(--bg);border-radius:50%;
+    transform:scaleY(0);transform-origin:top;animation:blink 4.6s ease infinite;}
+  #p6b .eye:nth-child(2) .lid{animation-delay:.12s;}
+  @keyframes blink{0%,91%,100%{transform:scaleY(0);}94%,96%{transform:scaleY(1);}}
+
+  /* ============ P7 — rubber stamp ============ */
+  #p7 .stampwrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:34px;}
+  /* the box the stamp and its pulse share, so the pulse is concentric with the
+     stamp instead of with the middle of the screen. */
+  #p7 .stampbox{position:relative;display:grid;place-items:center;}
+  /* a stamped impression, not a bordered label. the thin 1.5px box in tracked
+     sans read as a disclaimer on a big screen — it needed weight, a second
+     rule, a tint and a tilt before it looked like it had been pressed down. */
+  #p7 .stamp{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:var(--t-xl);
+    letter-spacing:-.02em;text-transform:uppercase;line-height:1.06;
+    color:var(--red);border:4px solid var(--red);border-radius:3px;
+    background:rgba(198,63,44,.07);
+    padding:clamp(18px,2.6vh,26px) clamp(30px,5vw,52px);white-space:nowrap;
+    opacity:0;transform:scale(.7) rotate(-2.5deg);position:relative;
+    box-shadow:0 16px 34px rgba(19,15,12,.12);}
+  #p7 .stamp::before{content:"";position:absolute;inset:6px;border:1px solid var(--red);
+    border-radius:1px;opacity:.45;}
+  #p7.play .stamp{animation:stampPress7 .55s cubic-bezier(.2,1.1,.3,1) .45s forwards;}
+  @keyframes stampPress7{0%{opacity:0;transform:scale(.7) rotate(-2.5deg);}
+    100%{opacity:1;transform:scale(1) rotate(-2.5deg);}}
+  /* shared slam used by the CORRECT, BUMMER, WINNER and "you are here" stamps.
+     keep this even though p7 now has its own — removing it silently kills all four. */
+  @keyframes stampIn{55%{opacity:1;transform:scale(.93);}
+    100%{opacity:1;transform:scale(1);}}
+  @keyframes stampPress{0%{opacity:0;transform:scale(.7);}
+    100%{opacity:1;transform:scale(1);}}
+  #p7 .ring{position:absolute;top:50%;left:50%;border-radius:4px;
+    border:2px solid var(--red);opacity:0;transform:translate(-50%,-50%);pointer-events:none;}
+  #p7.play .ring{animation:ringOut .9s ease .55s forwards;}
+  @keyframes ringOut{0%{opacity:.6;width:104%;height:104%;}
+    100%{opacity:0;width:240%;height:220%;}}
+  #p7 .resp2{font-weight:500;font-size:var(--t-md);line-height:1.38;max-width:30ch;color:var(--text);
+    opacity:0;transform:translateY(14px);}
+  #p7.play .resp2{animation:rise 1s ease 1.4s forwards;}
+  #p7.play .stampwrap{animation:jolt .45s ease .8s;}
+
+  /* ============ P8 — balloon letters ============ */
+  #p8 .soo{position:relative;z-index:1;display:flex;align-items:flex-end;gap:3px;margin-bottom:30px;}
+  #p8 .soo span{font-family:'Archivo Black',sans-serif;font-size:clamp(2.3rem,10.5vw,4.8rem);
+    color:var(--red);line-height:1;opacity:0;display:inline-block;transform-origin:50% 100%;}
+  @keyframes balloonUp{0%{opacity:0;transform:translateY(60vh) rotate(-8deg);}
+    100%{opacity:1;transform:translateY(0) rotate(0);}}
+  @keyframes sway{0%,100%{transform:rotate(-3.5deg);}50%{transform:rotate(3.5deg);}}
+
+  /* ============ P9 — the chat ============ */
+  #p9 .phone{position:relative;z-index:1;width:min(90vw,420px);background:var(--surface);
+    border:1px solid var(--rule);border-radius:20px;padding:14px 12px;
+    box-shadow:0 24px 50px rgba(19,15,12,.16);opacity:0;transform:translateY(20px);}
+  #p9.play .phone{animation:rise .9s ease .3s forwards;}
+  /* the header was styled but never marked up — an avatar floating against an
+     empty bar with SKIP crashing into it. it now carries a name and a status. */
+  #p9 .chathead{display:flex;align-items:center;gap:11px;padding:2px 8px 12px;
+    border-bottom:1px solid rgba(19,15,12,.08);margin-bottom:12px;}
+  #p9 .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);
+    display:grid;place-items:center;font-size:17px;flex:none;}
+  #p9 .chathead .who{font-family:'Jost',sans-serif;font-weight:500;font-size:.8rem;
+    letter-spacing:.04em;text-align:left;line-height:1.25;}
+  #p9 .chathead .who small{display:block;font-weight:400;font-size:.58rem;color:var(--red);
+    letter-spacing:.18em;text-transform:uppercase;margin-top:2px;}
+  /* no scroll-behavior:smooth here — the smooth animation silently no-ops in
+     some engines, and every scroll-to-bottom landed at 0, so the newest
+     message sat off-screen while the log looked stuck at the first line.
+     each bubble already animates in; an instant pin reads the same. */
+  #p9 .chatlog{display:flex;flex-direction:column;gap:9px;height:min(44vh,340px);
+    overflow-y:auto;padding:2px 6px;
+    scrollbar-width:none;-ms-overflow-style:none;
+    /* scrolled-off bubbles dissolve under the header instead of being
+       guillotined by it */
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px);
+    mask-image:linear-gradient(180deg,transparent 0,#000 22px);}
+  #p9 .chatlog::-webkit-scrollbar{display:none;}
+  .bub{max-width:80%;padding:10px 14px;border-radius:16px;font-family:'Jost',sans-serif;
+    font-weight:400;font-size:.86rem;line-height:1.45;text-align:left;
+    opacity:0;transform:translateY(8px) scale(.96);animation:bubIn .35s ease forwards;}
+  @keyframes bubIn{to{opacity:1;transform:none;}}
+  .bub.me{align-self:flex-start;background:#F1E6CD;color:var(--text);border-bottom-left-radius:4px;}
+  .bub.him{align-self:flex-end;background:var(--red);color:#FFFCF6;border-bottom-right-radius:4px;}
+  .bub.typing{display:flex;gap:5px;align-items:center;padding:13px 16px;}
+  .bub.typing i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5;
+    animation:dotHop 1s ease infinite;}
+  .bub.typing i:nth-child(2){animation-delay:.15s;}
+  .bub.typing i:nth-child(3){animation-delay:.3s;}
+  @keyframes dotHop{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+  #p9 .skip{position:absolute;top:20px;right:20px;z-index:2;font-family:'Jost',sans-serif;
+    font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);
+    cursor:pointer;transition:color .3s ease;}
+  #p9 .skip:hover{color:var(--red);}
+  #p9 .verdict{position:relative;z-index:1;margin-top:clamp(20px,3.4vh,30px);font-weight:500;font-style:italic;
+    font-size:var(--t-md);line-height:1.35;max-width:var(--measure);
+    color:var(--text);opacity:0;transform:translateY(12px);}
+  #p9 .verdict.show{animation:rise 1s ease forwards;}
+
+  /* ============ P10 — swipe deck ============ */
+  #p10 .deckhead{position:relative;z-index:1;font-family:'Jost',sans-serif;font-size:var(--t-label);
+    letter-spacing:var(--track-label);
+    text-transform:uppercase;color:var(--ink-soft);opacity:0;margin-bottom:clamp(18px,3vh,26px);}
+  #p10.play .deckhead{animation:fade 1s ease .3s forwards;}
+  #p10 .stackzone{position:relative;z-index:2;width:min(84vw,360px);height:min(52vh,420px);}
+  .scard{position:absolute;inset:0;background:var(--surface);border-radius:3px;padding:10px;
+    box-shadow:0 20px 44px rgba(19,15,12,.15),0 4px 10px rgba(19,15,12,.07);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s ease;will-change:transform;}
+  .scard.top{cursor:grab;}
+  .scard.top:active{cursor:grabbing;}
+  .scard .inner{height:100%;border:1px solid var(--rule);border-radius:2px;padding:30px 24px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;pointer-events:none;}
+  .scard .doodle{width:88px;height:88px;}
+  .scard .doodle svg{width:100%;height:100%;display:block;}
+  .scard .say{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:var(--t-md);
+    line-height:1.36;color:var(--text);max-width:22ch;text-align:center;}
+  .scard .say b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:.84em;
+    letter-spacing:-.02em;color:var(--red);}
+  .scard .num{position:absolute;top:22px;left:24px;font-family:'Jost',sans-serif;font-size:.58rem;
+    letter-spacing:.22em;color:var(--red);font-variant-numeric:tabular-nums;}
+  /* the stack fans 33px below the top card, so a 24px gap put this label on
+     top of the pile. clear the fan first, then breathe. */
+  #p10 .tap{position:relative;z-index:1;margin-top:clamp(48px,7vh,62px);font-family:'Jost',sans-serif;
+    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red);opacity:0;}
+  #p10.play .tap{animation:fade 1s ease 1.4s forwards;}
+
+  /* ============ P11 — that was the whole plan ============ */
+
+  /* ============ P12 — yes/no, bouncing like ping pong ============ */
+  #p12 .ask12{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  #p12 .askline{font-weight:500;font-size:var(--t-lg);line-height:1.3;letter-spacing:.01em;
+    max-width:var(--measure);color:var(--text);opacity:0;transform:translateY(16px);}
+  #p12.play .askline{animation:rise 1.4s ease .3s forwards;}
+  #p12 .asksub{font-family:'Jost',sans-serif;font-size:var(--t-label);letter-spacing:var(--track-label);
+    text-transform:uppercase;color:var(--red);opacity:0;transform:translateY(10px);}
+  #p12.play .asksub{animation:rise 1.2s ease 1s forwards;}
+
+  #p12 .floater{position:fixed;z-index:6;padding:17px 32px;border-radius:2px;
+    font-family:'Archivo Black',sans-serif;letter-spacing:-.03em;
+    box-shadow:0 10px 26px rgba(19,15,12,.12);cursor:pointer;
+    opacity:0;pointer-events:none;transition:opacity .5s ease;}
+  #p12 .floater.show{opacity:1;pointer-events:auto;}
+  #p12 .floater.yes{background:var(--surface);border:1px solid var(--rule);
+    font-size:clamp(1.3rem,4.8vw,1.9rem);color:var(--text);}
+  #p12 .floater.no{background:var(--red);border:1px solid var(--red);
+    font-size:clamp(1.5rem,5.4vw,2.2rem);color:#FFFCF6;}
+
+  #p12 .stampOverlay{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;background:rgba(233,220,193,0);pointer-events:none;
+    transition:background .5s ease;}
+  #p12 .stampOverlay.show{background:rgba(233,220,193,.94);pointer-events:auto;}
+  #p12 .stampOverlay .stamp12{font-family:'Archivo Black',sans-serif;font-size:var(--t-xl);
+    letter-spacing:-.03em;
+    color:var(--red);border:4px solid var(--red);border-radius:3px;padding:16px 32px;position:relative;
+    opacity:0;transform:scale(4) rotate(-3deg);box-shadow:inset 0 0 22px rgba(198,63,44,.1);}
+  #p12 .stampOverlay .stamp12::before{content:"";position:absolute;inset:5px;border:1px solid var(--red);
+    border-radius:1px;opacity:.5;}
+  #p12 .stampOverlay.show .stamp12{animation:stampPress .5s cubic-bezier(.2,1.1,.3,1) .15s forwards;}
+  #p12 .stampOverlay .stampsub{font-family:'Cormorant Garamond',serif;font-style:italic;text-align:center;
+    line-height:1.45;font-size:var(--t-md);color:var(--text);margin-top:24px;opacity:0;}
+  #p12 .stampOverlay.show .stampsub{animation:rise 1s ease .7s forwards;}
+
+  /* ============ P13 — bummers, one at a time ============ */
+  /* 86vw, not 92 — the sprites start and finish flush with this box, and at
+     92vw the trailing kart sat right on top of the hairline frame */
+  #p13 .abeat{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
+    width:min(86vw,540px);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  #p13 .abeat.out{animation:beatOut .35s ease forwards;}
+  #p13 .aname{font-family:'Archivo Black',sans-serif;font-size:var(--t-xl);letter-spacing:-.03em;
+    line-height:1.04;color:var(--red);opacity:0;transform:translateY(14px);}
+  #p13 .abeat.go .aname{animation:rise .8s ease .1s forwards;}
+  #p13 .atrack{position:relative;width:100%;height:100px;margin:28px 0 8px;}
+  #p13 .abeat.tall .atrack{height:150px;}
+  #p13 .atrack .spr{position:absolute;font-size:36px;line-height:1;}
+  #p13 .acap{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:var(--t-md);
+    line-height:1.38;color:var(--text);max-width:26ch;opacity:0;transform:translateY(12px);}
+  #p13 .abeat.go .acap{animation:rise .9s ease .5s forwards;}
+  #p13 .astamp{margin-top:clamp(16px,2.8vh,24px);font-family:'Archivo Black',sans-serif;font-size:1.05rem;
+    letter-spacing:-.02em;color:var(--red);
+    border:3px solid var(--red);border-radius:3px;padding:7px 15px;background:rgba(255,252,246,.9);
+    opacity:0;transform:scale(3);}
+  #p13 .abeat.go .astamp{animation:stampIn .4s cubic-bezier(.2,1.1,.3,1) 2.6s forwards;}
+  #p13 .adots{position:relative;z-index:1;display:flex;gap:10px;margin-top:26px;}
+  #p13 .adots span{width:7px;height:7px;border-radius:50%;background:var(--red);opacity:.18;
+    transition:opacity .4s ease,transform .4s ease;}
+  #p13 .adots span.on{opacity:1;transform:scale(1.3);}
+  #p13 .ahint{position:relative;z-index:1;margin-top:14px;font-family:'Jost',sans-serif;
+    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red);opacity:0;}
+  #p13.play .ahint{animation:fade 1s ease 1.2s forwards, hintPulse 2.2s ease 2.4s infinite;}
+  /* kart */
+  #p13 .himKart{top:22px;left:0;transform:scaleX(-1);}
+  #p13 .abeat.go .himKart{animation:zoomLane 1.5s cubic-bezier(.5,0,.8,1) .8s forwards;}
+  @keyframes zoomLane{to{left:calc(100% - 44px);}}
+  #p13 .meKart{top:30px;left:0;font-size:27px;transform:scaleX(-1);}
+  #p13 .abeat.go .meKart{animation:sputter .3s ease 1s 8;}
+  @keyframes sputter{0%,100%{transform:scaleX(-1) translateX(0);}50%{transform:scaleX(-1) translateX(4px) rotate(3deg);}}
+  #p13 .smoke{top:18px;left:36px;font-size:18px;opacity:0;}
+  #p13 .abeat.go .smoke{animation:puffup 1s ease 1.1s 3;}
+  @keyframes puffup{0%{opacity:0;transform:translateY(0);}30%{opacity:.85;}100%{opacity:0;transform:translateY(-18px);}}
+  /* golf: a person driving the ball to the flag */
+  #p13 .golfer{bottom:6px;left:4%;font-size:44px;transform:scaleX(-1);transform-origin:60% 90%;}
+  #p13 .abeat.go .golfer{animation:swing .5s cubic-bezier(.4,0,.6,1) .9s;}
+  @keyframes swing{0%{transform:scaleX(-1) rotate(0);}40%{transform:scaleX(-1) rotate(-24deg);}
+    70%{transform:scaleX(-1) rotate(14deg);}100%{transform:scaleX(-1) rotate(0);}}
+  #p13 .golfX{bottom:16px;left:15%;}
+  #p13 .abeat.go .golfX{animation:golfDrive 1.4s linear 1.25s forwards;}
+  @keyframes golfDrive{to{left:78%;}}
+  #p13 .golfX .ball{display:inline-block;font-size:15px;}
+  #p13 .abeat.go .golfX .ball{animation:golfArc 1.4s cubic-bezier(.35,0,.65,1) 1.25s forwards;}
+  @keyframes golfArc{0%{transform:translateY(0);}50%{transform:translateY(-56px);}100%{transform:translateY(2px);}}
+  #p13 .golfFlag{bottom:8px;right:3%;font-size:38px;}
+  /* climb */
+  #p13 .wall{position:absolute;right:10%;top:0;bottom:0;width:4px;background:var(--text);opacity:.5;border-radius:2px;}
+  #p13 .hold{position:absolute;right:calc(10% - 4px);width:10px;height:10px;border-radius:50%;
+    background:var(--gold);border:2px solid var(--text);}
+  #p13 .himClimb{bottom:0;right:11.5%;}
+  #p13 .abeat.go .himClimb{animation:climbUp 1.8s ease-in-out .9s forwards;}
+  @keyframes climbUp{to{bottom:108px;}}
+  #p13 .peakFlag{top:-10px;right:8%;font-size:24px;opacity:0;}
+  #p13 .abeat.go .peakFlag{animation:fade .4s ease 2.6s forwards;}
+  #p13 .meSnail{bottom:0;left:3%;font-size:24px;}
+  #p13 .abeat.go .meSnail{animation:crawl 3s linear .9s forwards;}
+  @keyframes crawl{to{left:11%;}}
+  /* eggplant, taco, peach */
+  #p13 .bedL{bottom:14px;left:7%;font-size:42px;opacity:0;transform:scale(.4);}
+  #p13 .abeat.go .bedL{animation:stick .5s cubic-bezier(.2,1.4,.4,1) .8s forwards, jiggle 1.8s ease 1.4s infinite;}
+  #p13 .lunchC{bottom:16px;left:50%;margin-left:-21px;font-size:40px;opacity:0;transform:scale(.4);}
+  #p13 .abeat.go .lunchC{animation:stick .5s cubic-bezier(.2,1.4,.4,1) 1.6s forwards;}
+  #p13 .bedR{bottom:14px;right:7%;font-size:42px;opacity:0;transform:scale(.4);}
+  #p13 .abeat.go .bedR{animation:stick .5s cubic-bezier(.2,1.4,.4,1) 2.3s forwards, jiggle 1.8s ease 2.1s infinite;}
+  @keyframes jiggle{0%,100%{transform:scale(1) rotate(0deg);}50%{transform:scale(1) rotate(-6deg);}}
+
+  /* ============ P14 — winner stamps ============ */
+  .wintitle{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .wintrophy{font-size:clamp(1.6rem,7vw,2.2rem);opacity:0;transform:translateY(-14px) scale(.6) rotate(-8deg);
+    display:inline-block;}
+  .play .wintrophy{animation:trophyPop .7s cubic-bezier(.3,1.4,.4,1) .1s forwards;}
+  @keyframes trophyPop{60%{opacity:1;transform:translateY(2px) scale(1.15) rotate(4deg);}
+    100%{opacity:1;transform:translateY(0) scale(1) rotate(0);}}
+  .acts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,1fr);
+    gap:12px;width:min(90vw,460px);margin:clamp(20px,3.4vh,28px) 0 8px;}
+  .act{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:2px;cursor:pointer;
+    padding:24px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;
+    box-shadow:0 10px 24px rgba(19,15,12,.06);opacity:0;transform:translateY(16px);
+    transition:border-color .3s ease,background .3s ease,transform .2s ease,box-shadow .3s ease;}
+  /* one base rule so every card animates in, however many there are —
+     a per-index list silently drops any card past the last nth-child */
+  #p14.play .act{animation:rise .9s ease .9s forwards;}
+  #p14.play .act:nth-child(2){animation-delay:1.1s;}
+  #p14.play .act:nth-child(3){animation-delay:1.3s;}
+  #p14.play .act:nth-child(4){animation-delay:1.5s;}
+  /* the entrance animation fills forwards with transform:none, which outranks
+     these — !important lets the hover/press feedback through once it's settled */
+  .act:hover{transform:translateY(-5px) rotate(-1deg) !important;box-shadow:0 16px 32px rgba(19,15,12,.12);}
+  .act:active{transform:scale(.96) !important;}
+  .act .aemj{font-size:38px;}
+  .act .alab{font-family:'Jost',sans-serif;font-size:var(--t-label);letter-spacing:.18em;
+    text-transform:uppercase;color:var(--text);}
+  .act.selected{border-color:var(--red);background:rgba(198,63,44,.06);}
+  .act .win{position:absolute;top:6px;right:-8px;font-family:'Archivo Black',sans-serif;font-size:.58rem;
+    letter-spacing:.1em;color:var(--red);border:2.5px solid var(--red);border-radius:4px;padding:4px 7px;
+    background:rgba(255,255,255,.9);opacity:0;transform:scale(3);pointer-events:none;}
+  .act.selected .win{animation:stampIn .35s cubic-bezier(.2,1.2,.3,1) forwards;}
+  .lockbtn{position:relative;z-index:1;margin-top:clamp(18px,3vh,26px);font-family:'Jost',sans-serif;
+    font-weight:400;font-size:var(--t-sm);
+    letter-spacing:.18em;text-transform:uppercase;color:#FFFCF6;background:var(--red);
+    border:none;border-radius:2px;padding:17px 34px;cursor:pointer;opacity:0;transform:translateY(12px);
+    box-shadow:0 12px 26px rgba(198,63,44,.28);transition:transform .15s ease,box-shadow .3s ease;}
+  .lockbtn:hover{box-shadow:0 16px 34px rgba(198,63,44,.36);}
+  #p14.play .lockbtn{animation:rise 1s ease 1.7s forwards;}
+  .lockbtn:active{transform:scale(.96);}
+
+  /* ============ P15 — cake + ticket ============ */
+  #p15 .cakeStage{position:relative;z-index:1;width:min(80vw,340px);opacity:0;transform:translateY(16px);}
+  #p15.play .cakeStage{animation:rise 1s ease .4s forwards;}
+  #p15 .cakeStage svg{width:100%;height:auto;display:block;overflow:visible;}
+  #p15 .flame{transform-origin:center bottom;transform-box:fill-box;cursor:pointer;
+    animation:flick .32s ease-in-out infinite alternate;}
+  @keyframes flick{0%{transform:scale(1) skewX(-3deg);}100%{transform:scale(1.14,1.26) skewX(4deg);}}
+  #p15 .flame.out{animation:none;opacity:0;transition:opacity .25s ease;pointer-events:none;}
+  #p15 .smokep{opacity:0;transform-box:fill-box;transform-origin:center bottom;}
+  #p15 .smokep.go{animation:smokeUp 1.3s ease forwards;}
+  @keyframes smokeUp{0%{opacity:.8;transform:translateY(0) scale(.6);}
+    100%{opacity:0;transform:translateY(-46px) scale(1.5);}}
+  #p15 .blowhint{position:relative;z-index:1;margin-top:16px;font-family:'Jost',sans-serif;
+    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red);opacity:0;}
+  #p15.play .blowhint{animation:fade 1s ease 1.4s forwards, hintPulse 2s ease 2.4s infinite;}
+  @keyframes hintPulse{50%{opacity:.45;}}
+  #p15 .ticket{position:relative;z-index:1;width:min(90vw,420px);background:var(--surface);
+    border-radius:3px;box-shadow:0 24px 52px rgba(19,15,12,.2);padding:22px 26px 20px;text-align:left;
+    display:none;opacity:0;transform:translateY(-34px);}
+  #p15 .ticket.show{display:block;animation:ticketIn .8s cubic-bezier(.2,.9,.3,1.2) forwards;}
+  @keyframes ticketIn{to{opacity:1;transform:translateY(0);}}
+  #p15 .ticket::before,#p15 .ticket::after{content:"";position:absolute;top:50%;width:20px;height:20px;
+    border-radius:50%;background:var(--bg);transform:translateY(-50%);}
+  #p15 .ticket::before{left:-10px;}
+  #p15 .ticket::after{right:-10px;}
+  /* a real stub header, so the card reads as a ticket before you read a word of it */
+  #p15 .tstub{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:4px;}
+  #p15 .tstub .tname{font-family:'Archivo Black',sans-serif;font-size:1rem;letter-spacing:-.02em;
+    color:var(--red);line-height:1;}
+  #p15 .tstub .tno{font-family:'Jost',sans-serif;font-size:.54rem;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  #p15 .ticket .trow{padding:11px 0;border-bottom:1px dashed rgba(198,63,44,.3);}
+  #p15 .ticket .trow:last-of-type{border-bottom:none;}
+  #p15 .ticket h4{font-family:'Jost',sans-serif;font-weight:500;font-size:.55rem;letter-spacing:.26em;
+    text-transform:uppercase;color:var(--red);margin-bottom:5px;}
+  #p15 .ticket p{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:var(--t-md);
+    line-height:1.32;color:var(--text);}
+  #p15 .barcode{margin-top:14px;height:30px;border-radius:1px;opacity:.85;
+    background:repeating-linear-gradient(90deg,var(--text) 0 2px,transparent 2px 5px,var(--text) 5px 6px,transparent 6px 11px);}
+  #p15 .admit{margin-top:9px;font-family:'Jost',sans-serif;font-size:.52rem;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-soft);text-align:center;white-space:nowrap;}
+  #p15 .love{position:relative;z-index:1;font-family:'Archivo Black',sans-serif;font-size:var(--t-lg);
+    letter-spacing:-.03em;color:var(--red);
+    opacity:0;transform:translateY(12px);display:none;}
+  #p15 .love.show{display:block;animation:rise 1s ease .8s forwards;}
+
+  #p15 .stack{gap:16px;}
+  #p15.done{justify-content:flex-start;overflow-y:auto;padding-top:70px;padding-bottom:44px;}
+  #p15 .cakeStage{transition:transform .8s ease,margin .8s ease;}
+  #p15.done .cakeStage{transform:scale(.6);margin:-30px 0 -58px;}
+  #p15.done .blowhint{display:none;}
+  .blackout{position:fixed;inset:0;z-index:50;background:#000;display:none;
+    align-items:center;justify-content:center;flex-direction:column;gap:18px;
+    opacity:0;transition:opacity .9s ease;}
+  .blackout.on{display:flex;}
+  .blackout.vis{opacity:1;}
+  .blackout video{width:min(94vw,760px);max-height:78vh;border-radius:6px;display:block;background:#000;}
+  .blackout .vskip{font-family:'Jost',sans-serif;font-size:.6rem;letter-spacing:.3em;
+    text-transform:uppercase;color:rgba(255,255,255,.75);cursor:pointer;}
+
+  .choice.wrong{animation:wrongShake .3s ease 2;}
+  @keyframes wrongShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+
+  .confetti{position:fixed;top:-4vh;z-index:25;pointer-events:none;animation:confFall linear forwards;}
+  @keyframes confFall{to{transform:translateY(112vh) rotate(680deg);opacity:.9;}}
+
+  @media (max-width:520px){
+    .act{padding:20px 10px 16px;}
+  }
+  @media (max-height:760px){
+    #p14{justify-content:flex-start;overflow-y:auto;padding-top:70px;padding-bottom:44px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01s !important;animation-delay:0s !important;transition-duration:.01s !important;}
+  }
+
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     EDIT: your photo files (all in the same folder).
+       picture.JPG = his baby photo (page 1)
+       me1.png, me2.png, me3.png... = your face cutouts, scattered on page 2.
+                     Add as many as you like (they don't all need to exist —
+                     missing ones just fall back to an emoji sticker).
+       fly.png     = you cut out, arms-wide (the flying screen)
+       song.mp3    = the song for the music button (any mp3, renamed to song.mp3)
+       us.mp4      = your video together. After Happy Birthday the screen fades to black,
+                     the video plays, and when it ends the final ticket appears.
+     ========================================================= -->
+<script>
+  const PHOTO_URL = "picture.JPG";
+  const SCATTER_FACES = ["me1.png","me2.png","me3.png","me4.png","me5.png","me6.png"];
+  const FLY = "fly.png";
+</script>
+
+<!-- ===================== PAGE 1 ===================== -->
+<section class="screen active" id="p1">
+  <div class="frame"><div class="keyline" id="photo"></div></div>
+  <h1>
+    <span class="setup">Twenty-six years ago, this cutie was born who grew up to be my</span>
+    <span class="pop">favorite person.</span>
+  </h1>
+  <div class="next" onclick="goTo('p2')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 2 ===================== -->
+<section class="screen" id="p2">
+  <p class="line2">I may not have been there for all twenty-six of them&hellip;</p>
+  <div class="years">
+    <div class="rail" id="yearRail"><div class="glow"></div></div>
+    <div class="baseline"></div>
+    <div class="brace"></div>
+    <span class="mineLabel">the 8 I got</span>
+  </div>
+  <div class="back" onclick="goTo('p1')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next2" onclick="goTo('p3')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 3 ===================== -->
+<section class="screen" id="p3">
+  <div class="halo"></div>
+  <div id="flyer-slot"></div>
+  <p class="line3">but I want to be there for the<em>remaining 26.</em></p>
+  <div class="back" onclick="goTo('p2')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next3" onclick="goTo('p4')">
+    <div class="line"></div><span>continue</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 4 ===================== -->
+<section class="screen" id="p4">
+  <div class="flash"></div>
+  <div class="jolt">
+    <div class="signwrap">
+      <div class="sign">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="31,3 69,3 97,31 97,69 69,97 31,97 3,69 3,31"
+                   fill="rgba(218,2,14,.0)" stroke="#C63F2C" stroke-width="3.5"/>
+          <polygon points="31,3 69,3 97,31 97,69 69,97 31,97 3,69 3,31"
+                   fill="none" stroke="rgba(19,15,12,.25)" stroke-width="1" transform="scale(.9) translate(5.5,5.5)"/>
+        </svg>
+      </div>
+      <div class="stopbig">STOP!</div>
+    </div>
+    <div class="line4">This is not about me.</div>
+  </div>
+  <div class="back" onclick="goTo('p3')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next4" onclick="goTo('p5')">
+    <div class="line"></div><span>continue</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 5 ===================== -->
+<section class="screen" id="p5">
+  <div class="carwrap">
+    <svg class="carSketch" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <mask id="wheelArches">
+          <rect x="0" y="0" width="300" height="150" fill="#fff"/>
+          <circle cx="76" cy="118" r="27" fill="#000"/>
+          <circle cx="226" cy="118" r="27" fill="#000"/>
+        </mask>
+      </defs>
+      <g transform="translate(300,0) scale(-1,1)">
+      <!-- car body: short rear deck, cabin roof, long hood + raked windshield (mirrored so front faces left, direction of travel) -->
+      <path d="M18,118 L18,100 L26,86 L46,82 L50,80 L94,40 Q100,36 108,36 L178,36 Q186,36 192,40 L220,68 L268,84 L278,94 L280,102 L280,118 Z"
+        fill="#C63F2C" stroke="#130F0C" stroke-width="4" stroke-linejoin="round" mask="url(#wheelArches)"/>
+      <!-- wheel arch outlines -->
+      <path d="M49,118 A27,27 0 0 1 103,118" fill="none" stroke="#130F0C" stroke-width="4" stroke-linecap="round"/>
+      <path d="M199,118 A27,27 0 0 1 253,118" fill="none" stroke="#130F0C" stroke-width="4" stroke-linecap="round"/>
+      <!-- greenhouse glass: two side windows with a pillar between -->
+      <polygon points="58,74 98,42 128,42 130,73" fill="#DCE7E6" stroke="#130F0C" stroke-width="3.5" stroke-linejoin="round"/>
+      <polygon points="142,42 178,42 214,70 144,73" fill="#DCE7E6" stroke="#130F0C" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- front bumper -->
+      <rect x="262" y="96" width="16" height="8" rx="4" fill="#FFFFFF" stroke="#130F0C" stroke-width="2.5"/>
+      <!-- headlight -->
+      <circle cx="266" cy="80" r="6" fill="#D9A94A" stroke="#130F0C" stroke-width="2.5"/>
+      <!-- wheels -->
+      <g class="wheelL" style="transform-origin:76px 118px;">
+        <circle cx="76" cy="118" r="21" fill="#130F0C"/>
+        <circle cx="76" cy="118" r="9" fill="#D9A94A"/>
+        <path d="M76 118 L76 110" stroke="#130F0C" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g class="wheelR" style="transform-origin:226px 118px;">
+        <circle cx="226" cy="118" r="21" fill="#130F0C"/>
+        <circle cx="226" cy="118" r="9" fill="#D9A94A"/>
+        <path d="M226 118 L226 110" stroke="#130F0C" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+
+      </g>
+    </svg>
+    <div class="dust" style="left:86%;width:22px;height:22px;animation-delay:.3s;"></div>
+    <div class="dust" style="left:80%;width:14px;height:14px;animation-delay:.5s;"></div>
+    <div class="dust" style="left:91%;width:16px;height:16px;animation-delay:.7s;"></div>
+  </div>
+
+  <h1 class="ride5"><span class="l1">It's your ride today,</span><span class="sir">sir.</span></h1>
+
+  <div class="back" onclick="goTo('p4')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next5" onclick="goTo('p6')">
+    <div class="line"></div><span>continue</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 6 ===================== -->
+<section class="screen" id="p6">
+  <h1 class="ask6">
+    <span class="line6">Are you ready?</span>
+  </h1>
+  <div class="choices" id="choices6">
+    <button class="choice" onclick="pickChoice(this)">Cringing already! 😬</button>
+    <button class="choice" onclick="pickChoice(this)">I'm excited!!! 🎉</button>
+    <button class="choice" onclick="pickChoice(this)">No! 🙅</button>
+  </div>
+  <div class="back" onclick="goTo('p5')"><span class="arw">&#8592;</span>back</div>
+</section>
+
+<!-- ===================== PAGE 6b (googly eyes) ===================== -->
+<section class="screen" id="p6b">
+  <div class="eyewrap">
+    <div class="eye"><div class="pupil"></div><div class="lid"></div></div>
+    <div class="eye"><div class="pupil"></div><div class="lid"></div></div>
+  </div>
+  <h1 class="popline r1" style="animation-delay:.7s;">Are you sure?</h1>
+  <div class="choices" style="margin-top:28px;position:relative;z-index:1;">
+    <button class="choice" style="animation:rise 1s ease 1.2s forwards;" onclick="sureAnswer(true)">Yes</button>
+    <button class="choice" style="animation:rise 1s ease 1.4s forwards;" onclick="sureAnswer(false)">No</button>
+  </div>
+  <div class="back" onclick="goTo('p6')"><span class="arw">&#8592;</span>back</div>
+</section>
+
+<!-- ===================== PAGE 7 (rubber stamp) ===================== -->
+<section class="screen" id="p7">
+  <div class="stampwrap">
+    <div class="stampbox">
+      <div class="stamp" id="resp1"></div>
+      <div class="ring"></div>
+    </div>
+    <p class="resp2" id="resp2"></p>
+  </div>
+  <div class="back" onclick="goTo('p6')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next7" onclick="goTo('p8')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 8 (soooo… bouncing) ===================== -->
+<section class="screen" id="p8">
+  <div class="soo" id="sooWord"></div>
+  <p class="bigline r2" style="font-weight:500;">Brace yourself.</p>
+  <p class="subline r3" style="margin-top:14px;">It's time you saw yourself the way I see you. And yes, I'm <em>definitely</em> making it cringey &#128521;</p>
+  <div class="back" onclick="goTo('p7')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next8" onclick="goTo('p9')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 9 (the chat) ===================== -->
+<section class="screen" id="p9">
+  <div class="phone">
+    <div class="skip" onclick="skipChat()">skip &#8250;</div>
+    <div class="chathead">
+      <div class="avatar">&#127874;</div>
+    </div>
+    <div class="chatlog" id="chatlog"></div>
+  </div>
+  <p class="verdict" id="verdict">And that, my friend, is how I see you.</p>
+  <div class="back" onclick="goTo('p8')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next9" onclick="goTo('p10')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 10 (swipe the deck) ===================== -->
+<section class="screen" id="p10">
+  <p class="deckhead">through my eyes &middot; swipe to keep going</p>
+  <div class="stackzone" id="stackzone"></div>
+  <p class="tap" id="deckTap">swipe or tap the card</p>
+  <div class="back" onclick="goTo('p9')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next10" onclick="goTo('p11')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 11 (that was the whole plan) ===================== -->
+<section class="screen" id="p11">
+  <div class="stack">
+    <h1 class="popline r1">Are you cringing?</h1>
+    <p class="bigline r2">That was the whole plan.</p>
+    <p class="subline r3"><em>&ldquo;wink wink&rdquo;</em> &#128521;</p>
+  </div>
+  <div class="back" onclick="goTo('p10')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next11" onclick="goTo('p12')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 12 (yes/no ping pong) ===================== -->
+<section class="screen" id="p12">
+  <div class="ask12">
+    <p class="askline">So, what do you want to do today?</p>
+    <p class="asksub">Do you think you can choose?</p>
+  </div>
+  <div class="floater yes" id="yesBtn" onclick="yesClicked()">YES</div>
+  <div class="floater no" id="noBtn" onclick="illusion(false)">NO</div>
+  <div class="stampOverlay" id="p12stamp">
+    <div class="stamp12">CORRECT &#10003;</div>
+    <p class="stampsub">Choice is just an illusion.</p>
+  </div>
+  <div class="back" onclick="goTo('p11')"><span class="arw">&#8592;</span>back</div>
+</section>
+
+<!-- ===================== PAGE 13 (bummers, one at a time) ===================== -->
+<section class="screen" id="p13">
+  <div class="abeat" id="abeat" onclick="actNext()"></div>
+  <div class="adots"><span></span><span></span><span></span><span></span></div>
+  <p class="ahint" id="actHint" onclick="actNext()">tap to continue</p>
+  <div class="back" onclick="goTo('p12')"><span class="arw">&#8592;</span>back</div>
+  <div class="next" id="next13" onclick="goTo('p14')"><div class="line"></div><span>continue</span></div>
+</section>
+
+<!-- ===================== PAGE 14 (choose your wins) ===================== -->
+<section class="screen" id="p14">
+  <div class="wintitle">
+    <span class="wintrophy">&#127942;</span>
+    <h1 class="popline r1" style="font-size:clamp(1.7rem,7.2vw,2.9rem);">So, where do you want to win today?</h1>
+  </div>
+  <p class="subline r2" style="margin-top:12px;margin-bottom:28px;">pick as many as you want - you're winning either way &#128521;</p>
+  <div class="acts" id="acts">
+    <div class="act" data-act="kart" onclick="toggleAct(this)">
+      <span class="win">WINNER &#10003;</span>
+      <div class="aemj">&#127950;&#65039;</div><div class="alab">Go-karting</div>
+    </div>
+    <div class="act" data-act="golf" onclick="toggleAct(this)">
+      <span class="win">WINNER &#10003;</span>
+      <div class="aemj">&#9971;</div><div class="alab">Golfing</div>
+    </div>
+    <div class="act" data-act="climb" onclick="toggleAct(this)">
+      <span class="win">WINNER &#10003;</span>
+      <div class="aemj">&#129495;</div><div class="alab">Rock climbing</div>
+    </div>
+    <div class="act" data-act="home" onclick="toggleAct(this)">
+      <span class="win">WINNER &#10003;</span>
+      <div class="aemj">&#128584;</div><div class="alab">Lovemaking</div>
+    </div>
+  </div>
+  <button class="lockbtn" onclick="lockItIn()">locking it in &#8594;</button>
+  <div class="back" onclick="goTo('p13')"><span class="arw">&#8592;</span>back</div>
+</section>
+
+<!-- ===================== PAGE 15 (blow the candles) ===================== -->
+<section class="screen" id="p15">
+  <div class="stack">
+    <div class="cakeStage" id="cakeStage">
+      <svg viewBox="0 0 320 300">
+        <!-- plate -->
+        <ellipse cx="160" cy="272" rx="130" ry="16" fill="#FFFFFF" stroke="#130F0C" stroke-width="3.5"/>
+        <!-- bottom tier -->
+        <rect x="56" y="196" width="208" height="72" rx="8" fill="#C63F2C" stroke="#130F0C" stroke-width="3.5"/>
+        <path d="M56 206 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q6 10 10 4 V198 H56 z" fill="#FFF8EC" stroke="#130F0C" stroke-width="3"/>
+        <!-- top tier -->
+        <rect x="92" y="140" width="136" height="58" rx="7" fill="#D9A94A" stroke="#130F0C" stroke-width="3.5"/>
+        <path d="M92 150 q9 14 19 0 q9 14 19 0 q9 14 19 0 q9 14 19 0 q9 14 19 0 q9 14 19 0 q6 8 12 3 V142 H92 z" fill="#FFF8EC" stroke="#130F0C" stroke-width="3"/>
+        <!-- sprinkles -->
+        <g stroke-width="3" stroke-linecap="round">
+          <path d="M110 236 l6 -4" stroke="#D9A94A"/><path d="M150 246 l6 3" stroke="#FFF"/>
+          <path d="M196 234 l7 -2" stroke="#D9A94A"/><path d="M234 244 l5 -5" stroke="#FFF"/>
+          <path d="M120 176 l6 3" stroke="#C63F2C"/><path d="M188 180 l6 -3" stroke="#C63F2C"/>
+        </g>
+        <!-- candle "2" -->
+        <g>
+          <text x="122" y="128" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="58" fill="#C63F2C" stroke="#130F0C" stroke-width="2">2</text>
+          <line x1="122" y1="78" x2="122" y2="66" stroke="#130F0C" stroke-width="3" stroke-linecap="round"/>
+          <path class="flame" id="flame1" onclick="blowOut(1)" d="M122 38 c9 12 9 20 0 26 c-9 -6 -9 -14 0 -26 z" fill="#D9A94A" stroke="#C63F2C" stroke-width="3"/>
+          <circle cx="122" cy="52" r="20" fill="transparent" style="cursor:pointer;" onclick="blowOut(1)"/>
+          <path class="smokep" id="smoke1" d="M122 60 q6 -8 0 -16 q-6 -8 0 -16" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" opacity="0"/>
+        </g>
+        <!-- candle "6" -->
+        <g>
+          <text x="198" y="128" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="58" fill="#C63F2C" stroke="#130F0C" stroke-width="2">6</text>
+          <line x1="198" y1="78" x2="198" y2="66" stroke="#130F0C" stroke-width="3" stroke-linecap="round"/>
+          <path class="flame" id="flame2" onclick="blowOut(2)" d="M198 38 c9 12 9 20 0 26 c-9 -6 -9 -14 0 -26 z" fill="#D9A94A" stroke="#C63F2C" stroke-width="3"/>
+          <circle cx="198" cy="52" r="20" fill="transparent" style="cursor:pointer;" onclick="blowOut(2)"/>
+          <path class="smokep" id="smoke2" d="M198 60 q6 -8 0 -16 q-6 -8 0 -16" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" opacity="0"/>
+        </g>
+      </svg>
+    </div>
+    <p class="blowhint" id="blowhint">tap the flames to blow them out</p>
+    <div class="ticket" id="ticket">
+      <div class="tstub">
+        <span class="tname">BIRTHDAY&nbsp;BOY</span>
+        <span class="tno">no. 26</span>
+      </div>
+      <div class="trow"><h4>&#128197; when</h4><p id="planWhen"></p></div>
+      <div class="trow"><h4>&#128205; where</h4><p id="planWhere"></p></div>
+      <div class="trow"><h4>&#127942; your wins</h4><p id="planWhat"></p></div>
+      <div class="barcode"></div>
+      <div class="admit">admit one &middot; no refunds &middot; stuck with me</div>
+    </div>
+    <p class="love" id="loveline">I love youuu! &#10084;&#65039;</p>
+  </div>
+</section>
+
+<div class="progress" id="progress"><span class="fill" id="progressFill"></span></div>
+<div class="counter" id="counter"></div>
+<div class="music" id="musicBtn" onclick="toggleMusic()"><div class="disc"></div><span>music</span></div>
+<audio id="bgm" loop preload="none" src="song.mp3"></audio>
+
+<div class="blackout" id="blackout">
+  <video id="usvid" src="us.mp4" playsinline preload="auto"></video>
+  <div class="vskip" onclick="endVideo()">skip &#8250;</div>
+</div>
+
+<script>
+  document.getElementById('photo').innerHTML = PHOTO_URL
+    ? '<img src="'+PHOTO_URL+'" alt="birthday boy">' : '<div class="ph"></div>';
+  addHearts('p1', 8, 6);
+
+  /* =========================================================
+     EDIT: the plan details (ticket on the last screen)
+     ========================================================= */
+  const MEET_PLACE   = "Estrella Drive. Don't you be late!";
+  const TIME_KART    = "Today at 12:00 PM";
+  const TIME_HOME    = "Today at 12:00 PM.";
+  const PLACE_HOME   = "My place.";
+  const TIME_FULLDAY = "Today at 12:00 PM.";
+
+  const TOTAL_STEPS = 12;
+  const STEP = {p1:1,p2:2,p3:3,p4:4,p5:5,p6:6,p6b:6,p7:6,p8:7,p9:8,p10:9,p11:10,p12:10,p13:11,p14:11,p15:12};
+
+  let started={};
+  let musicTried=false;
+  function tryMusic(){
+    if(musicTried) return; musicTried=true;
+    const a=document.getElementById('bgm'), b=document.getElementById('musicBtn');
+    a.play().then(()=>b.classList.add('playing')).catch(()=>{});
+  }
+  function goTo(id){
+    tryMusic();
+    /* the YES/NO floaters are position:fixed, so leaving p12 by the back link
+       left them bouncing across whatever screen came next. park them here. */
+    if(id!=='p12') pauseP12();
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    setProgress(STEP[id]||1);
+    const inits={p2:startP2,p3:startP3,p4:startP4,p5:startP5,p6:startP6,
+      p6b:startP6b,p7:startGeneric,p8:startP8,p9:startP9,p10:startP10,
+      p11:startGeneric,p12:startP12,p13:startP13,p14:startGeneric,p15:startP15};
+    if(inits[id] && !started[id]){
+      started[id]=true; inits[id](id);
+      if(id!=='p15') addHearts(id,5,5);
+    } else if(id==='p12'){
+      resumeP12();
+    }
+  }
+  function startP6(){document.getElementById('p6').classList.add('play');}
+  function startGeneric(id){
+    document.getElementById(id).classList.add('play');
+    const nxt=document.getElementById('next'+id.slice(1));
+    if(nxt) setTimeout(()=>nxt.classList.add('show'),1700);
+  }
+
+  /* ---------- "Are you ready??" branching ---------- */
+  function setResponse(l1,l2){
+    document.getElementById('resp1').textContent=l1;
+    document.getElementById('resp2').textContent=l2;
+  }
+  function pickChoice(el){
+    document.querySelectorAll('#choices6 .choice').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected');
+    const t=el.textContent;
+    if(t.indexOf('No')===0){
+      showToast('Wrong answer, try again. \uD83D\uDEAB');
+      el.classList.remove('selected');
+      el.classList.add('wrong');
+      setTimeout(()=>el.classList.remove('wrong'),700);
+      return;
+    }
+    if(t.indexOf('Cringing')===0){
+      // emoji moved out of the stamp \u2014 it was forcing the line to wrap inside the frame
+      setResponse('I KNEW IT.',
+        "But you're taking this ride either way\u2026 as if you ever had a choice! \uD83D\uDE0C");
+      setTimeout(()=>goTo('p7'),420);
+    } else {
+      setTimeout(()=>goTo('p6b'),420);
+    }
+  }
+  function sureAnswer(yes){
+    if(yes){ setResponse('WHOOPS!','I still might need some more time to get to know you. 8 years were not enough. \uD83D\uDE2D'); }
+    else { setResponse('EIGHT. YEARS.','Bruh. Know better. \uD83D\uDE44'); }
+    goTo('p7');
+  }
+
+  /* ---------- googly eyes ---------- */
+  let lastPointer=0;
+  function startP6b(){
+    document.getElementById('p6b').classList.add('play');
+  }
+  (function initEyes(){
+    const page=()=>document.getElementById('p6b');
+    function move(x,y){
+      document.querySelectorAll('#p6b .pupil').forEach(p=>{
+        const r=p.parentElement.getBoundingClientRect();
+        const cx=r.left+r.width/2, cy=r.top+r.height/2;
+        const dx=x-cx, dy=y-cy, d=Math.hypot(dx,dy)||1;
+        const k=Math.min(15, d/10);
+        p.style.transform='translate('+(dx/d*k)+'px,'+(dy/d*k)+'px)';
+      });
+    }
+    window.addEventListener('pointermove',e=>{
+      lastPointer=performance.now();
+      if(page().classList.contains('active')) move(e.clientX,e.clientY);
+    },{passive:true});
+    window.addEventListener('touchstart',e=>{
+      lastPointer=performance.now();
+      if(page().classList.contains('active') && e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY);
+    },{passive:true});
+    setInterval(()=>{ // wander when idle (phones)
+      if(!page().classList.contains('active')) return;
+      if(performance.now()-lastPointer>2200){
+        move(Math.random()*innerWidth, Math.random()*innerHeight);
+      }
+    },1500);
+  })();
+
+  /* ---------- Soooo… bouncing letters ---------- */
+  function startP8(){
+    const host=document.getElementById('sooWord');
+    ['S','o','o','o','o','o','o','o','\u2026'].forEach((ch,i)=>{
+      const s=document.createElement('span');s.textContent=ch;
+      const bal=(ch==='o');
+      if(bal) s.className='balloon';
+      const d=0.25+i*0.11;
+      s.style.animation='balloonUp .9s cubic-bezier(.2,.9,.3,1.1) '+d+'s forwards'
+        + (bal ? (', sway 3.4s ease-in-out '+(d+1)+'s infinite') : '');
+      host.appendChild(s);
+    });
+    document.getElementById('p8').classList.add('play');
+    setTimeout(()=>document.getElementById('next8').classList.add('show'),2800);
+  }
+
+  /* ---------- the chat ---------- */
+  const CHAT=[
+    {who:'me', t:'Are you nonchalant?'},
+    {who:'him',t:'Yes.'},
+    {who:'me', t:'Will you say \u201Cextra\u201D after seeing this, or something like \u201Cthikae cha\u201D?'},
+    {who:'him',t:'Yess'},
+    {who:'me', t:'Would you want to spend your birthday in bed?'},
+    {who:'him',t:'Hmm, I don\u2019t know\u2026'},
+    {who:'me', t:'I think you\u2019d still meet me today. Because you know I\u2019d want to, and you\u2019d want time with me too \uD83D\uDE0C'}
+  ];
+  let chatIdx=0, chatTimer=null, chatDone=false;
+  /* setting scrollTop straight after appending a bubble raced the layout and
+     kept landing short, leaving the newest message half-cut under the edge.
+     wait a frame, then pin to the bottom. */
+  function scrollChat(){
+    const log=document.getElementById('chatlog');
+    requestAnimationFrame(()=>{ log.scrollTop=log.scrollHeight; });
+  }
+  function startP9(){
+    document.getElementById('p9').classList.add('play');
+    setTimeout(playChat,1200);
+  }
+  function playChat(){
+    if(chatDone) return;
+    if(chatIdx>=CHAT.length){ finishChat(); return; }
+    const log=document.getElementById('chatlog');
+    const m=CHAT[chatIdx];
+    const ty=document.createElement('div');
+    ty.className='bub typing '+m.who;
+    ty.innerHTML='<i></i><i></i><i></i>';
+    log.appendChild(ty); scrollChat();
+    chatTimer=setTimeout(()=>{
+      ty.classList.remove('typing'); ty.textContent=m.t;
+      scrollChat();
+      chatIdx++;
+      chatTimer=setTimeout(playChat,420);
+    }, m.who==='him'?820:640);
+  }
+  function skipChat(){
+    if(chatDone) return;
+    clearTimeout(chatTimer);
+    const log=document.getElementById('chatlog');
+    log.querySelectorAll('.typing').forEach(t=>t.remove());
+    for(;chatIdx<CHAT.length;chatIdx++){
+      const m=CHAT[chatIdx];
+      const b=document.createElement('div');b.className='bub '+m.who;b.textContent=m.t;
+      log.appendChild(b);
+    }
+    scrollChat();
+    finishChat();
+  }
+  function finishChat(){
+    chatDone=true;
+    document.getElementById('verdict').classList.add('show');
+    setTimeout(()=>document.getElementById('next9').classList.add('show'),900);
+  }
+
+  /* ---------- the swipe deck ---------- */
+  /* Benched to keep the extra padding out of the deck. Drop any of these
+     back into DECK to restore. "things that actually matter" was the
+     vaguest of the eight; "in action than in words" IS the chart, so it
+     would get made twice. "knows exactly what to say" moved into DECK. */
+  const DECK_BENCH=[
+    {say:'I see you as someone who thinks about <b>things that actually matter.</b>',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="40" r="17"/><path d="M44 60 h12 M45 66 h10 M47 72 h6"/><path d="M50 14 v-7 M29 22 l-5 -5 M71 22 l5 -5 M22 40 h-7 M85 40 h-7" stroke="#C63F2C"/><path d="M44 38 q6 -7 12 0" stroke="#C63F2C"/></svg>'},
+    {say:'Someone who shows more <b>in action than in words.</b>',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#C63F2C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M56 12 L34 52 h14 L42 88 L70 42 H54 z"/></svg>'}
+  ];
+  const DECK=[
+    {say:'Someone with <b>few interests,</b> but ones you hold deeply.',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="22" opacity=".4"/><circle cx="50" cy="50" r="14" opacity=".4"/><circle cx="50" cy="50" r="5" fill="#C63F2C" stroke="none"/></svg>'},
+    {say:'A <b>great listener.</b> Someone who knows exactly what to say.',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 58 v-6 a26 26 0 0 1 52 0 v6"/><rect x="16" y="56" width="15" height="25" rx="7" fill="#C63F2C" stroke="#130F0C"/><rect x="69" y="56" width="15" height="25" rx="7" fill="#C63F2C" stroke="#130F0C"/></svg>'},
+    {say:'Someone who takes <b>my problems as your own.</b>',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(2,8) scale(.62)"><path d="M50 78 C20 58 22 34 38 32 c8 -1 12 6 12 6 s4 -7 12 -6 c16 2 18 26 -12 46z"/></g><g transform="translate(36,16) scale(.62)" stroke="#C63F2C"><path d="M50 78 C20 58 22 34 38 32 c8 -1 12 6 12 6 s4 -7 12 -6 c16 2 18 26 -12 46z"/></g></svg>'},
+    {say:'Someone who gives me <b>great pleasure</b> \uD83D\uDE09',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 84 C22 64 20 40 36 34 c8 -3 14 4 14 4 s6 -7 14 -4 c16 6 14 30 -14 50 z" fill="rgba(198,63,44,.1)" stroke="#C63F2C" stroke-width="3.4"/><path d="M50 16 c8 10 16 16 14 28 c-1.5 8 -9 12 -14 8 c5 -5 6 -12 2 -18 c-3 6 -8 8 -12 5 c6 -8 6 -16 10 -23 z" fill="#D9A94A" stroke="none"/></svg>'},
+    {say:'Someone who makes me feel <b>safe</b> just by being there.',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 10 L82 22 v24 c0 22 -14 36 -32 44 C32 82 18 68 18 46 V22 z"/><path d="M50 66 c-12 -8 -13 -18 -6 -20 c3 -.8 6 2.6 6 2.6 s3 -3.4 6 -2.6 c7 2 6 12 -6 20 z" fill="#C63F2C" stroke="none"/></svg>'},
+    {say:'\u2026or by <b>lending me money</b> in need, hehe. Life saver!! \uD83D\uDCB8',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="32" width="72" height="40" rx="4"/><circle cx="50" cy="52" r="12" stroke="#C63F2C"/><text x="50" y="59" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="17" fill="#C63F2C" stroke="none">$</text><circle cx="25" cy="52" r="2.4" fill="#130F0C" stroke="none"/><circle cx="75" cy="52" r="2.4" fill="#130F0C" stroke="none"/></svg>'},
+    {say:'Someone who knows my <b>cycle,</b> and every mood it brings.',
+     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#C63F2C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="32"/><path d="M50 18 A32 32 0 0 0 50 82 A22 22 0 0 1 50 18 Z" fill="#130F0C" stroke="none"/></svg>'}
+  ];
+  const TILTS=[0,-2.5,2,-1.5,2.8,-2,1.5,-3,2.4];
+
+  function startP10(){
+    const zone=document.getElementById('stackzone');
+    DECK.forEach((c,i)=>{
+      const el=document.createElement('div');el.className='scard';
+      el.dataset.idx=i;
+      el.innerHTML='<div class="inner"><span class="num">'+(i+1)+' / '+DECK.length+'</span>'
+        +'<div class="doodle">'+c.svg+'</div><p class="say">'+c.say+'</p></div>';
+      zone.appendChild(el);
+    });
+    layoutDeck();
+    document.getElementById('p10').classList.add('play');
+    initDeckDrag();
+  }
+  function cardsLeft(){return [...document.querySelectorAll('#stackzone .scard')];}
+  function layoutDeck(){
+    const cs=cardsLeft();
+    cs.forEach((c,i)=>{
+      c.classList.toggle('top', i===0);
+      c.style.zIndex = 100-i;
+      const d=Math.min(i,3);
+      c.dataset.base='translateY('+(d*11)+'px) scale('+(1-d*0.035)+') rotate('+TILTS[(+c.dataset.idx)%TILTS.length]+'deg)';
+      c.style.transform=c.dataset.base;
+    });
+  }
+  function tossTop(dir){
+    const c=cardsLeft()[0]; if(!c) return;
+    c.style.transition='transform .55s cubic-bezier(.3,.6,.5,1), opacity .55s ease';
+    c.style.transform='translate('+(dir*130)+'vw,-10vh) rotate('+(dir*38)+'deg)';
+    c.style.opacity='.9';
+    setTimeout(()=>{
+      c.remove(); layoutDeck();
+      if(!cardsLeft().length){
+        document.getElementById('deckTap').style.opacity=0;
+        document.getElementById('next10').classList.add('show');
+        showToast('That\u2019s all of them. And I mean every single one. \u2764\uFE0F');
+      }
+    },520);
+  }
+  function initDeckDrag(){
+    const zone=document.getElementById('stackzone');
+    let drag=null,sx=0,sy=0,dx=0,dy=0;
+    zone.addEventListener('pointerdown',e=>{
+      const c=cardsLeft()[0];
+      if(!c||!c.contains(e.target)) return;
+      drag=c; sx=e.clientX; sy=e.clientY; dx=dy=0;
+      c.setPointerCapture(e.pointerId);
+      c.style.transition='none';
+    });
+    zone.addEventListener('pointermove',e=>{
+      if(!drag) return;
+      dx=e.clientX-sx; dy=e.clientY-sy;
+      drag.style.transform='translate('+dx+'px,'+dy+'px) rotate('+(dx*0.06)+'deg)';
+    });
+    function release(){
+      if(!drag) return;
+      const c=drag; drag=null;
+      if(Math.abs(dx)>85){ tossTop(dx>0?1:-1); return; }
+      if(Math.abs(dx)<6 && Math.abs(dy)<6){ tossTop(Math.random()<.5?-1:1); return; } // tap
+      c.style.transition='transform .35s cubic-bezier(.2,.8,.3,1.2)';
+      c.style.transform=c.dataset.base;
+    }
+    zone.addEventListener('pointerup',release);
+    zone.addEventListener('pointercancel',release);
+  }
+
+  /* ---------- yes/no, bouncing like ping pong ---------- */
+  let p12Bouncers = null;
+
+  function p12TextZone(){
+    const r = document.querySelector('#p12 .ask12').getBoundingClientRect();
+    const m = 24;
+    return {x1:r.left-m, y1:r.top-m, x2:r.right+m, y2:r.bottom+m};
+  }
+  function p12Overlaps(x,y,w,h,z){
+    return !(x+w/2<z.x1 || x-w/2>z.x2 || y+h/2<z.y1 || y-h/2>z.y2);
+  }
+
+  class P12Bouncer{
+    constructor(el,x,y,speed){
+      this.el=el; this.x=x; this.y=y;
+      const a=Math.random()*Math.PI*2;
+      this.vx=Math.cos(a)*speed; this.vy=Math.sin(a)*speed;
+      this.rotation=Math.random()*8-4;
+      this.alive=true;
+      this.place();
+    }
+    place(){
+      this.el.style.left=this.x+'px';
+      this.el.style.top=this.y+'px';
+      this.el.style.transform='translate(-50%,-50%) rotate('+this.rotation+'deg)';
+    }
+    update(){
+      if(!this.alive) return;
+      const pad=26;
+      const r=this.el.getBoundingClientRect();
+      const w=r.width, h=r.height;
+      this.x+=this.vx; this.y+=this.vy;
+      if(this.x-w/2<pad){this.x=pad+w/2;this.vx=Math.abs(this.vx);}
+      if(this.x+w/2>window.innerWidth-pad){this.x=window.innerWidth-pad-w/2;this.vx=-Math.abs(this.vx);}
+      if(this.y-h/2<pad){this.y=pad+h/2;this.vy=Math.abs(this.vy);}
+      if(this.y+h/2>window.innerHeight-pad){this.y=window.innerHeight-pad-h/2;this.vy=-Math.abs(this.vy);}
+      const zone=p12TextZone();
+      if(p12Overlaps(this.x,this.y,w,h,zone)){
+        const overlapX=Math.min(this.x+w/2-zone.x1, zone.x2-(this.x-w/2));
+        const overlapY=Math.min(this.y+h/2-zone.y1, zone.y2-(this.y-h/2));
+        if(overlapX<overlapY){
+          this.vx = this.x<(zone.x1+zone.x2)/2 ? -Math.abs(this.vx) : Math.abs(this.vx);
+          this.x += this.vx>0?4:-4;
+        } else {
+          this.vy = this.y<(zone.y1+zone.y2)/2 ? -Math.abs(this.vy) : Math.abs(this.vy);
+          this.y += this.vy>0?4:-4;
+        }
+      }
+      this.rotation += this.vx*0.4;
+      this.place();
+    }
+    stop(){this.alive=false;}
+  }
+  function p12Collide(a,b){
+    const dx=a.x-b.x, dy=a.y-b.y, dist=Math.hypot(dx,dy), minDist=130;
+    if(dist<minDist && dist>0){
+      const nx=dx/dist, ny=dy/dist;
+      const dvn=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+      if(dvn>0) return;
+      a.vx-=dvn*nx; a.vy-=dvn*ny;
+      b.vx+=dvn*nx; b.vy+=dvn*ny;
+      const overlap=minDist-dist;
+      a.x+=nx*overlap/2; a.y+=ny*overlap/2;
+      b.x-=nx*overlap/2; b.y-=ny*overlap/2;
+    }
+  }
+
+  function startP12(){
+    document.getElementById('p12').classList.add('play');
+    const yesEl=document.getElementById('yesBtn');
+    const noEl=document.getElementById('noBtn');
+    const yesB=new P12Bouncer(yesEl, window.innerWidth*0.32, window.innerHeight*0.6, 9.2);
+    const noB=new P12Bouncer(noEl, window.innerWidth*0.66, window.innerHeight*0.72, 8.4);
+    function loop(){
+      if(!p12Bouncers || !p12Bouncers.running) return;
+      yesB.update(); noB.update();
+      p12Collide(yesB,noB);
+      requestAnimationFrame(loop);
+    }
+    p12Bouncers={yesB,yesEl,noB,noEl,running:true,settled:false,loop};
+    setTimeout(()=>{
+      if(!p12Bouncers.running) return;
+      yesEl.classList.add('show'); noEl.classList.add('show');
+    }, 1400);
+    loop();
+  }
+
+  /* freeze + hide the floaters without ending the beat, so coming back to
+     p12 picks up where it left off instead of showing a dead screen */
+  function pauseP12(){
+    if(!p12Bouncers || p12Bouncers.settled) return;
+    p12Bouncers.running=false;
+    p12Bouncers.yesEl.classList.remove('show');
+    p12Bouncers.noEl.classList.remove('show');
+  }
+  function resumeP12(){
+    if(!p12Bouncers || p12Bouncers.settled || p12Bouncers.running) return;
+    p12Bouncers.running=true;
+    p12Bouncers.yesEl.classList.add('show');
+    p12Bouncers.noEl.classList.add('show');
+    p12Bouncers.loop();
+  }
+
+  const YES_MSGS=['sure you have.','cute. try again.','not today.','nice attempt though.', 'keep trying'];
+  let yesIdx12=0;
+  function yesClicked(){
+    if(!p12Bouncers) return;
+    showToast(YES_MSGS[yesIdx12 % YES_MSGS.length]);
+    yesIdx12++;
+    /* the kick when he actually catches YES — has to outrun the new base
+       speed, or clicking it looks like nothing happened */
+    const a=Math.random()*Math.PI*2;
+    p12Bouncers.yesB.vx=Math.cos(a)*13;
+    p12Bouncers.yesB.vy=Math.sin(a)*13;
+  }
+  function illusion(saidYes){
+    if(!p12Bouncers) return;
+    p12Bouncers.running=false;
+    p12Bouncers.settled=true;
+    p12Bouncers.yesB.stop(); p12Bouncers.noB.stop();
+    p12Bouncers.yesEl.style.opacity='0';
+    p12Bouncers.noEl.style.opacity='0';
+    setTimeout(()=>document.getElementById('p12stamp').classList.add('show'), 300);
+    setTimeout(()=>goTo('p13'), 2300);
+  }
+
+  /* ---------- bummers, one at a time ---------- */
+  const ABEATS=[
+    {name:'Go-karting', tall:false, stamp:'BUMMER!',
+     cap:'Imagine you at the finish line, and me at the back, not even able to start.',
+     track:'<span class="spr himKart">\uD83C\uDFCE\uFE0F</span><span class="spr meKart">\uD83C\uDFCE\uFE0F</span><span class="spr smoke">\uD83D\uDCA8</span>'},
+    {name:'Golfing', tall:false, stamp:'BUMMER!!',
+     cap:'You scoring the highest number of points? That\u2019s a possibility.',
+     track:'<span class="spr golfer">\uD83C\uDFCC\uFE0F</span><span class="spr golfX"><span class="ball">\u26AA</span></span><span class="spr golfFlag">\u26F3</span>'},
+    {name:'Rock climbing', tall:true, stamp:'BUMMER!!!',
+     cap:'You reaching the top before me? Very little chance.',
+     track:'<div class="wall"></div><span class="hold" style="top:32px;"></span><span class="hold" style="top:74px;"></span><span class="hold" style="top:116px;"></span><span class="spr himClimb">\uD83E\uDDD7</span><span class="spr peakFlag">\uD83D\uDEA9</span><span class="spr meSnail">\uD83D\uDC0C</span>'},
+    {name:'No explanation needed', tall:false, stamp:'TEMPTING!',
+     track:'<span class="spr bedL">\uD83C\uDF46</span><span class="spr lunchC">\uD83C\uDF2E</span><span class="spr bedR">\uD83C\uDF51</span>'}
+  ];
+  let actIdx=-1, actBusy=false, actDone=false;
+  function startP13(){
+    document.getElementById('p13').classList.add('play');
+    actNext();
+  }
+  function actNext(){
+    if(actBusy||actDone) return;
+    actBusy=true;
+    const z=document.getElementById('abeat');
+    const advance=()=>{
+      actIdx++;
+      z.classList.remove('out','go','tall'); void z.offsetWidth;
+      const b=ABEATS[actIdx];
+      if(b.tall) z.classList.add('tall');
+      z.innerHTML='<h2 class="aname">'+b.name+'</h2><div class="atrack">'+b.track+'</div>'
+        +'<p class="acap">'+(b.cap||'')+'</p><div class="astamp">'+b.stamp+'</div>';
+      z.classList.add('go');
+      document.querySelectorAll('#p13 .adots span').forEach((s,i)=>s.classList.toggle('on', i<=actIdx));
+      if(actIdx>=ABEATS.length-1){
+        actDone=true;
+        document.getElementById('actHint').style.display='none';
+        setTimeout(()=>document.getElementById('next13').classList.add('show'),2800);
+      }
+      actBusy=false;
+    };
+    if(actIdx<0){ advance(); }
+    else { z.classList.add('out'); setTimeout(advance,360); }
+  }
+
+  /* ---------- choose your wins ---------- */
+  function toggleAct(el){ el.classList.toggle('selected'); }
+  function lockItIn(){
+    const picked=[...document.querySelectorAll('.act.selected')];
+    if(!picked.length){ showToast('Pick at least one win. \uD83C\uDFC6'); return; }
+    const ids=picked.map(a=>a.dataset.act);
+    const names={kart:'Go-karting \uD83C\uDFCE\uFE0F',golf:'Golfing \u26F3',climb:'Rock climbing \uD83E\uDDD7',home:'Lovemaking \uD83D\uDE48'};
+    const fullDay = ids.includes('golf')||ids.includes('climb');
+    let when, where=MEET_PLACE;
+    if(fullDay){ when=TIME_FULLDAY; }
+    else if(ids.includes('kart')){ when=TIME_KART; }
+    else { when=TIME_HOME; where=PLACE_HOME; }
+    document.getElementById('planWhen').textContent = when;
+    document.getElementById('planWhere').textContent = where;
+    document.getElementById('planWhat').textContent = ids.map(i=>names[i]).join('  \u00B7  ');
+    goTo('p15');
+  }
+
+  /* ---------- cake finale ---------- */
+  let blown={1:false,2:false};
+  function startP15(){
+    document.getElementById('p15').classList.add('play');
+  }
+  function blowOut(n){
+    if(blown[n]) return;
+    blown[n]=true;
+    document.getElementById('flame'+n).classList.add('out');
+    const s=document.getElementById('smoke'+n);
+    s.classList.add('go');
+    if(blown[1]&&blown[2]){
+      // the entrance animation fills forwards (transform:none) and outranks the
+      // .done scale rule, so the cake stayed full-size while the negative margins
+      // still applied — the ticket landed on top of it. Drop the finished
+      // animation first, then let the transition take it down to .6.
+      const cs=document.getElementById('cakeStage');
+      cs.style.animation='none'; cs.style.opacity='1'; cs.style.transform='none';
+      void cs.offsetWidth;
+      document.getElementById('p15').classList.add('done');
+      cs.style.transform='scale(.6)';
+      setTimeout(startVideoMoment,1400);
+    } else {
+      showToast('One more! Big breath \uD83C\uDF2C\uFE0F');
+    }
+  }
+  let videoDone=false;
+  function startVideoMoment(){
+    const b=document.getElementById('blackout'), v=document.getElementById('usvid');
+    const bail=()=>{ endVideo(); };
+    if(v.error){ bail(); return; }
+    v.addEventListener('error',bail);
+    v.addEventListener('ended',()=>endVideo());
+    b.classList.add('on');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('vis')));
+    /* this play() is deferred a second so the fade to black lands first, but
+       it used to fire unconditionally. if the moment had already ended in
+       that second — he hit skip, or the file errored — the overlay was gone
+       and the video started playing invisibly, with sound, over the ticket.
+       and a swallowed rejection left him on a black screen with no video. */
+    setTimeout(()=>{
+      if(videoDone) return;
+      v.play().catch(()=>{ endVideo(); });
+    },1000);
+  }
+  function endVideo(){
+    if(videoDone) return;
+    videoDone=true;
+    const b=document.getElementById('blackout'), v=document.getElementById('usvid');
+    try{ v.pause(); }catch(e){}
+    b.classList.remove('vis');
+    setTimeout(()=>{
+      b.classList.remove('on');
+      document.getElementById('ticket').classList.add('show');
+      document.getElementById('loveline').classList.add('show');
+      confettiBurst();
+    },950);
+  }
+  function confettiBurst(){
+    const colors=['#C63F2C','#D9A94A','#130F0C','#FFFFFF','#DE8E6B'];
+    for(let i=0;i<75;i++){
+      const c=document.createElement('div');c.className='confetti';
+      const s=5+Math.random()*7;
+      c.style.cssText='left:'+(Math.random()*100)+'vw;width:'+s+'px;height:'+(s*0.55)+'px;'
+        +'background:'+colors[i%colors.length]+';border-radius:1px;'
+        +'animation-duration:'+(2.4+Math.random()*2.4)+'s;animation-delay:'+(Math.random()*0.9)+'s;'
+        +'transform:rotate('+(Math.random()*360)+'deg);';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),6500);
+    }
+  }
+
+  /* ---------- progress rule + counter + music ---------- */
+  const pad2=n=>String(n).padStart(2,'0');
+  function setProgress(n){
+    document.getElementById('progressFill').style.width=(n/TOTAL_STEPS*100)+'%';
+    document.getElementById('counter').innerHTML='<b>'+pad2(n)+'</b> / '+pad2(TOTAL_STEPS);
+  }
+  setProgress(1);
+
+  /* if there's no song.mp3 sitting next to the page, the button quietly
+     removes itself. it used to stay put and pop a "add a song.mp3 file"
+     toast \u2014 a note to the builder, shown to the birthday boy. */
+  (function(){
+    const a=document.getElementById('bgm'), b=document.getElementById('musicBtn');
+    a.addEventListener('error',()=>{ b.style.display='none'; });
+  })();
+  function toggleMusic(){
+    musicTried=true;
+    const a=document.getElementById('bgm'), b=document.getElementById('musicBtn');
+    if(a.paused){
+      a.play().then(()=>b.classList.add('playing'))
+        .catch(()=>{ b.style.display='none'; });
+    } else { a.pause(); b.classList.remove('playing'); }
+  }
+
+  function startP3(){
+    const p3=document.getElementById('p3'); const slot=document.getElementById('flyer-slot');
+    if(FLY){
+      const img=document.createElement('img');img.className='flyer';img.src=FLY;img.alt='';
+      img.onerror=function(){const d=document.createElement('div');
+        d.className='flyer flyEmoji';d.textContent='\uD83E\uDD38\u200D\u2640\uFE0F';img.replaceWith(d);};
+      slot.appendChild(img);
+    } else {
+      const d=document.createElement('div');d.className='flyer flyEmoji';
+      d.textContent='\uD83E\uDD38\u200D\u2640\uFE0F';slot.appendChild(d);
+    }
+    const marks=['\u2726','\u2727','\u00B7','\u2735'];
+    for(let i=0;i<16;i++){
+      const s=document.createElement('div');s.className='spark';s.textContent=marks[i%marks.length];
+      s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+      s.style.fontSize=(10+Math.random()*20)+'px';s.style.animationDelay=(Math.random()*2.5)+'s';
+      p3.appendChild(s);
+    }
+    // arrival trail: sparkles streaming from the right as you fly in
+    for(let i=0;i<7;i++){
+      const t=document.createElement('div');t.className='trail';t.textContent='\u2727';
+      const fr=i/6;
+      t.style.left=(95 - fr*45)+'%';
+      t.style.top=(46 + (Math.random()*6-3))+'%';
+      t.style.fontSize=(14+Math.random()*10)+'px';
+      t.style.animationDelay=(0.25 + fr*0.7)+'s';
+      p3.appendChild(t);
+    }
+    p3.classList.add('play');
+    setTimeout(()=>document.getElementById('next3').classList.add('show'),1900);
+  }
+
+  function startP4(){
+    document.getElementById('p4').classList.add('play');
+    setTimeout(()=>document.getElementById('next4').classList.add('show'), 1700);
+  }
+
+  function startP5(){
+    document.getElementById('p5').classList.add('play');
+    setTimeout(()=>document.getElementById('next5').classList.add('show'), 2300);
+  }
+
+  function startP2(){
+    const rail = document.getElementById('yearRail');
+    for(let i=1;i<=26;i++){
+      const t=document.createElement('span');
+      t.className = 'tick' + (i>18 ? ' mine' : '');
+      t.style.animationDelay = (0.55 + i*0.045) + 's';
+      rail.appendChild(t);
+    }
+    document.getElementById('p2').classList.add('play');
+    setTimeout(()=>document.getElementById('next2').classList.add('show'), 2400);
+  }
+
+  /* the original scattered-photo version, kept intact and unused so the
+     timeline can be swapped back out. calls makeSticker/DOODLES. */
+  function startP2Scatter(){
+    const p2 = document.getElementById('p2');
+    const W = window.innerWidth, H = window.innerHeight;
+    const FRAME = 34;                              // clear of the decorative border
+    const backZone = {x1:0, y1:0, x2:190, y2:78};   // keeps clear of "back"
+    const nextZone = {x1:0, y1:H-116, x2:W, y2:H};  // keeps clear of "continue"
+    const lineRect = document.querySelector('#p2 .line2').getBoundingClientRect();
+    const pad = 26;
+    const textZone = {x1:lineRect.left-pad, y1:lineRect.top-pad, x2:lineRect.right+pad, y2:lineRect.bottom+pad};
+
+    function hits(x,y,size,zone){
+      return !(x+size/2<zone.x1 || x-size/2>zone.x2 || y+size/2<zone.y1 || y-size/2>zone.y2);
+    }
+
+    // lay a grid across the whole screen so the 6 stickers land in distinct
+    // regions instead of clustering — orientation-aware so cells never end up
+    // narrower than the stickers themselves (which was collapsing them together)
+    const portrait = H > W;
+    const cols = portrait ? 2 : 3, rows = portrait ? 3 : 2;
+    const cellW = (W - 2*FRAME) / cols, cellH = (H - 2*FRAME) / rows;
+    const baseSize = Math.min(cellW, cellH);
+    const cells = [];
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) cells.push({c,r});
+    for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+
+    const placed = [];
+    cells.forEach(({c,r})=>{
+      const size = Math.max(64, Math.min(150, baseSize*0.58 + Math.random()*baseSize*0.24));
+      const cx0 = FRAME + c*cellW, cy0 = FRAME + r*cellH;
+      let x, y, tries = 0;
+      do{
+        x = cx0 + size/2 + Math.random()*Math.max(cellW - size, 4);
+        y = cy0 + size/2 + Math.random()*Math.max(cellH - size, 4);
+        tries++;
+      } while(tries<25 && (hits(x,y,size,backZone) || hits(x,y,size,nextZone) || hits(x,y,size,textZone)));
+      // if this whole cell sits over the text, random retries can't escape it —
+      // snap the sticker fully above or below the text band instead
+      if(hits(x,y,size,textZone)){
+        const cellMidY = cy0 + cellH/2, textMidY = (textZone.y1+textZone.y2)/2;
+        y = cellMidY < textMidY
+          ? Math.max(FRAME+size/2, textZone.y1-size/2-8)
+          : Math.min(H-FRAME-size/2, textZone.y2+size/2+8);
+      }
+      if(hits(x,y,size,backZone)) y = Math.max(y, backZone.y2+size/2+8);
+      if(hits(x,y,size,nextZone)) y = Math.min(y, nextZone.y1-size/2-8);
+      // the text-band clamp above can pile two stickers on the same spot — separate them
+      placed.forEach(q=>{
+        const dx=x-q.x, dy=y-q.y, minD=(size+q.size)*0.42, dist=Math.hypot(dx,dy)||0.01;
+        if(dist<minD){ const push=(minD-dist); x+=(dx/dist)*push*0.6; y+=(dy/dist)*push*0.6; }
+      });
+      placed.push({x,y,size});
+    });
+
+    placed.forEach((p,i)=>{
+      const rot = (Math.random()*22-11);
+      const node = makeSticker(rot, i);
+      const shapes = ['50%','30px','14px','50% 50% 50% 14px'];
+      node.style.borderRadius = shapes[Math.floor(Math.random()*shapes.length)];
+      node.style.width = p.size+'px'; node.style.height = p.size+'px';
+      node.style.left = p.x+'px'; node.style.top = p.y+'px';
+      node.style.marginLeft = (-p.size/2)+'px'; node.style.marginTop = (-p.size/2)+'px';
+      node.style.animationDelay = (i*0.07)+'s';
+      p2.appendChild(node);
+    });
+
+    p2.classList.add('play');
+    setTimeout(()=>document.getElementById('next2').classList.add('show'), 1900);
+  }
+  /* stand-ins for any me*.png that isn't there yet \u2014 drawn in the same line
+     style as the swipe deck so a missing file reads as a choice, not a 404 */
+  const DOODLES=[
+    /* star   */ '<svg viewBox="0 0 100 100" fill="#D9A94A" stroke="#130F0C" stroke-width="5" stroke-linejoin="round"><path d="M50 10 C56 38 62 44 90 50 C62 56 56 62 50 90 C44 62 38 56 10 50 C38 44 44 38 50 10 z"/></svg>',
+    /* smiley */ '<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="50" r="34"/><circle cx="38" cy="42" r="3.5" fill="#130F0C"/><circle cx="62" cy="42" r="3.5" fill="#130F0C"/><path d="M34 60 q16 16 32 0" stroke="#C63F2C" stroke-width="5.5"/></svg>',
+    /* football */ '<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="34" fill="#FFFFFF"/><path d="M50 32 L67.1 44.4 L60.6 64.6 L39.4 64.6 L32.9 44.4 z" fill="#C63F2C" stroke-width="4"/><path d="M50 32 V16 M67.1 44.4 L82.3 39.5 M60.6 64.6 L70 77.5 M39.4 64.6 L30 77.5 M32.9 44.4 L17.7 39.5" stroke-width="4.5"/></svg>',
+    /* plane  */ '<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M86 18 L14 46 L44 58 z" fill="#FFFFFF"/><path d="M86 18 L44 58 L52 86 z" fill="#C63F2C"/></svg>',
+    /* heart  */ '<svg viewBox="0 0 100 100" fill="none" stroke="#C63F2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M50 82 C18 60 16 34 34 28 c9 -3 16 5 16 5 s7 -8 16 -5 c18 6 16 32 -16 54 z"/></svg>'
+  ];
+  function makeSticker(rot, i){
+    // walk the list instead of picking at random so the faces don't repeat
+    const src = SCATTER_FACES[i % SCATTER_FACES.length];
+    const el=document.createElement('img');el.className='sticker';el.src=src;
+    el.onerror=function(){const d=document.createElement('div');
+      d.className='sticker stickerDoodle';d.innerHTML=DOODLES[i % DOODLES.length];
+      d.style.cssText=el.style.cssText;d.style.setProperty('--r',rot+'deg');el.replaceWith(d);};
+    el.style.setProperty('--r',rot+'deg');return el;
+  }
+
+  let toastTimer;
+  function showToast(msg){
+    let t=document.getElementById('toast');
+    if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+  }
+
+  function addHearts(id,count,maxDelay){
+    const page=document.getElementById(id);
+    for(let i=0;i<count;i++){
+      const h=document.createElement('div');h.className='heart';h.textContent='\u2665';
+      h.style.left=Math.random()*100+'%';h.style.fontSize=(12+Math.random()*14)+'px';
+      h.style.animationDuration=(12+Math.random()*7)+'s';h.style.animationDelay=(Math.random()*maxDelay)+'s';
+      page.appendChild(h);
+    }
+  }
+</script>
+
+</body>
+</html>
