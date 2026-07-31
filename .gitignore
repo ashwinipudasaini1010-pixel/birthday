@@ -1,0 +1,7 @@
+# the original 2.5 MB cutout. fly-soft.webp/.png are generated from it and are
+# what the page actually loads, so this doesn't need to ship — but keep your
+# local copy, it's the only full-resolution original.
+fly.png
+
+# macOS folder droppings
+.DS_Store

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Happy Birthday</title>
 <!-- what the message preview shows when the link is sent. deliberately no
      og:image — the only images here are the surprise, and a preview card
@@ -25,7 +25,13 @@
     --bg:#E9DCC1; --surface:#FFFCF6; --text:#130F0C;
     --ink-soft:rgba(19,15,12,.62);
     --red:#C63F2C; --gold:#D9A94A;
+    /* the display vermilion sits at 3.7:1 on the tan — fine for the big type it
+       was picked for, short of AA for anything set small. every tracked label,
+       caption and hint uses this deeper cut instead, which clears 4.8:1 and
+       reads as the same colour at those sizes. */
+    --red-deep:#A9331F;
     --line:rgba(198,63,44,.20); --rule:rgba(19,15,12,.13);
+    --hair:rgba(19,15,12,.22);
 
     /* ---- type scale ----
        one modular ramp instead of a per-page guess. every headline on the site
@@ -55,11 +61,17 @@
 
   /* dvh, not vh — mobile browser chrome was eating the bottom of every screen,
      which is what the pile of max-height media queries downstream was patching */
-  .screen{position:fixed;inset:0;height:100dvh;opacity:0;pointer-events:none;transition:opacity .7s ease;
+  /* both screens used to run the same .7s fade, so for most of that half-second
+     two full pages sat on top of each other at readable opacity and every
+     transition ghosted. the outgoing page now clears out in less than half the
+     time the incoming one takes to arrive, and the incoming one waits for it. */
+  .screen{position:fixed;inset:0;height:100dvh;opacity:0;pointer-events:none;
+    transition:opacity .28s ease;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:clamp(58px,9vh,84px) var(--pad-x) clamp(84px,12vh,104px);text-align:center;overflow:hidden;
     background:radial-gradient(125% 92% at 50% 0%, #F4EAD4 0%, var(--bg) 46%, #DDCCA9 100%);}
-  .screen.active{opacity:1;pointer-events:auto;}
+  .screen.active{opacity:1;pointer-events:auto;z-index:2;
+    transition:opacity .55s ease .22s;}
   /* thin hairline frame */
   .screen::before{content:"";position:absolute;inset:16px;z-index:4;pointer-events:none;
     border:1px solid var(--line);border-radius:2px;}
@@ -68,13 +80,16 @@
     opacity:.05;mix-blend-mode:multiply;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 
-  /* atmosphere, not decoration — at .4 opacity these sat on top of the type
-     and read as clip art. they belong in the paper, behind everything. */
+  /* atmosphere, not decoration — they drift up behind everything at z-index 0,
+     so the type, the chart and the cards always sit in front of them. */
   .heart{position:absolute;bottom:-40px;color:var(--red);opacity:0;filter:blur(.4px);
     animation:floatUp linear infinite;pointer-events:none;z-index:0;}
   @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0;}
     14%{opacity:.16;}86%{opacity:.16;}100%{transform:translateY(-112vh) rotate(40deg);opacity:0;}}
 
+  /* the pop-in every stuck-on thing uses: the googly eyes and the emoji that
+     land one by one on the last bummer beat. --r is the resting tilt. */
+  @keyframes stick{to{opacity:1;transform:scale(1) rotate(var(--r,0deg));}}
   @keyframes rise{to{opacity:1;transform:none;}}
   @keyframes fade{to{opacity:1;}}
 
@@ -83,23 +98,32 @@
   h1,h2,.bigline,.popline,.askline,.line2,.line3,.line4,.setup,.acap,.say,.resp2{text-wrap:balance;}
   p,.subline{text-wrap:pretty;}
 
-  .back{position:absolute;top:clamp(26px,4.4vh,38px);left:var(--pad-x);z-index:7;cursor:pointer;opacity:0;
+  /* every control on the page is a real <button>: they were divs with onclick,
+     so none of them could be tabbed to or fired from the keyboard. this strips
+     the UA chrome back off so they look exactly as they did. */
+  button{font:inherit;color:inherit;background:none;border:0;margin:0;
+    padding:0;cursor:pointer;text-align:inherit;}
+  :focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:2px;}
+
+  .back{position:absolute;top:clamp(26px,4.4vh,38px);left:var(--pad-x);z-index:7;opacity:0;
     display:flex;align-items:center;gap:9px;padding:6px 2px;
     font-family:'Jost',sans-serif;font-size:var(--t-label);letter-spacing:var(--track-label);
     text-transform:uppercase;color:var(--ink-soft);animation:fade 1s ease .4s forwards;
     transition:color .3s ease,gap .3s var(--ease);}
-  .back:hover{color:var(--red);gap:13px;}
+  .back:hover{color:var(--red-deep);gap:13px;}
   .back .arw{font-size:1rem;line-height:1;}
-  .next{position:absolute;bottom:clamp(30px,5vh,44px);left:0;right:0;z-index:6;cursor:pointer;opacity:0;}
+  .next{position:absolute;bottom:clamp(30px,5vh,44px);left:0;right:0;z-index:6;opacity:0;}
   .next.show{animation:fade 1s ease forwards;}
   #p1 .next{animation:fade 1.2s ease 2.4s forwards;}
-  .next .line{width:1px;height:26px;background:var(--red);margin:0 auto 11px;opacity:.55;
-    transform-origin:top;animation:tickDown 2.6s var(--ease) infinite;}
-  @keyframes tickDown{0%,100%{transform:scaleY(1);opacity:.55;}50%{transform:scaleY(1.35);opacity:.9;}}
+  /* a still hairline that grows on hover, not a pulse. the old one ticked
+     up and down forever in the corner of your eye on every single screen. */
+  .next .line{display:block;width:1px;height:26px;background:var(--red);margin:0 auto 11px;opacity:.5;
+    transform-origin:top;transition:transform .4s var(--ease),opacity .4s ease;}
+  .next:hover .line{transform:scaleY(1.3);opacity:.85;}
   .next span{font-family:'Jost',sans-serif;font-weight:400;font-size:var(--t-label);
     letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft);
     transition:color .3s ease;}
-  .next:hover span{color:var(--red);}
+  .next:hover span{color:var(--red-deep);}
 
   /* ===================== PAGE 1 ===================== */
   /* the photo is a print, so it gets a print's proportions: a wide bottom
@@ -115,13 +139,9 @@
      so a centred 3:4 crop cut straight through his forehead */
   #p1 .frame img,#p1 .frame .ph{display:block;height:min(42vh,520px);width:auto;max-width:74vw;
     aspect-ratio:3/4;object-fit:cover;object-position:50% 30%;filter:saturate(.96) contrast(1.03);}
-  /* caption in the print's bottom border. kept short and nowrap on purpose —
-     the longer version wrapped to two lines inside a 375px frame and the
-     second line climbed back over the photo. */
-  #p1 .frame::after{position:absolute;
-    left:0;right:0;bottom:12px;font-family:'Jost',sans-serif;font-size:.56rem;
-    letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);opacity:.85;
-    white-space:nowrap;overflow:hidden;}
+  /* the caption rule that used to live here had every property except
+     `content`, so it never rendered a single pixel. the wide bottom border of
+     the print is the point on its own — it reads as a darkroom margin. */
   .ph{background:repeating-linear-gradient(45deg,#e8e0d2,#e8e0d2 16px,#ddd4c4 16px,#ddd4c4 32px);}
   #p1 h1{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;}
   /* 30ch, not 22 — at the tighter measure this ran as three stubby centred
@@ -134,14 +154,6 @@
     opacity:0;transform:translateY(10px);animation:rise 1.6s ease 1.95s forwards;}
 
   /* ===================== PAGE 2 ===================== */
-  .sticker{position:absolute;z-index:1;border:3px solid var(--surface);object-fit:cover;
-    box-shadow:0 10px 22px rgba(19,15,12,.18);opacity:0;transform:scale(0) rotate(var(--r,0deg));}
-  #p2.play .sticker{animation:stick .55s cubic-bezier(.2,1.4,.4,1) forwards;}
-  /* the stickers are position:absolute, so a percentage padding here would
-     resolve against the screen width, not the sticker — size the svg instead */
-  .stickerDoodle{display:grid;place-items:center;background:var(--surface);}
-  .stickerDoodle svg{width:62%;height:62%;display:block;}
-  @keyframes stick{to{opacity:1;transform:scale(1) rotate(var(--r,0deg));}}
   #p2 .line2{position:relative;z-index:3;font-weight:500;line-height:1.34;font-size:var(--t-lg);
     letter-spacing:.01em;max-width:var(--measure);color:var(--text);
     opacity:0;transform:translateY(14px);}
@@ -156,11 +168,11 @@
      page sat high. the padding hands that space back to the layout. */
   #p2 .years{position:relative;z-index:1;width:min(84vw,28rem);
     margin:clamp(30px,5vh,44px) 0 0;padding-bottom:46px;}
+  /* the baseline is the ground the ticks stand on, so it lives inside the rail.
+     it used to be a child of .years at bottom:0 — which is the bottom of the
+     46px of label padding, not the bottom of the chart — so the rule floated a
+     clear 46px below the bars it was supposed to be underlining. */
   #p2 .rail{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:64px;}
-  #p2 .glow{position:absolute;right:0;bottom:-6px;width:32%;height:70px;border-radius:50px 50px 0 0;
-    background:radial-gradient(ellipse at bottom, rgba(198,63,44,.18) 0%, transparent 72%);
-    opacity:0;pointer-events:none;}
-  #p2.play .glow{animation:fade 1.2s ease 1.6s forwards;}
   #p2 .tick{width:2px;height:18px;background:var(--text);border-radius:1px;
     opacity:0;transform:scaleY(.3);transform-origin:bottom;}
   #p2.play .tick{animation:tickIn .45s var(--ease-pop) forwards;}
@@ -170,39 +182,40 @@
   #p2 .tick.mine{background:var(--red);height:52px;width:3px;border-radius:1.5px;}
   #p2.play .tick.mine{animation:tickMine .45s var(--ease-pop) forwards;}
   @keyframes tickMine{to{opacity:1;transform:scaleY(1);}}
-  #p2 .baseline{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--rule);
+  #p2 .baseline{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--hair);
     transform:scaleX(0);transform-origin:left;}
   #p2.play .baseline{animation:railDraw 1.1s cubic-bezier(.3,.7,.3,1) .5s forwards;}
   @keyframes railDraw{to{transform:scaleX(1);}}
   /* spans the last 8 of 26 ticks: tick 19 sits at 18/25 of the rail */
-  #p2 .brace{position:absolute;left:72%;right:0;bottom:-12px;height:10px;
+  #p2 .brace{position:absolute;left:72%;right:0;top:100%;margin-top:9px;height:9px;
     border:1.5px solid var(--red);border-top:none;border-radius:0 0 3px 3px;opacity:0;}
   #p2.play .brace{animation:fade .8s ease 2.1s forwards;}
   /* tracked sans caps, not the display face — these are chart labels, and
      Archivo Black at .92rem made them shout louder than the headline */
-  #p2 .mineLabel{position:absolute;bottom:-38px;right:0;font-family:'Jost',sans-serif;font-weight:500;
+  #p2 .mineLabel{position:absolute;top:100%;margin-top:26px;right:0;font-family:'Jost',sans-serif;font-weight:500;
     letter-spacing:var(--track-label);text-transform:uppercase;font-size:var(--t-label);
-    color:var(--red);opacity:0;white-space:nowrap;}
+    color:var(--red-deep);opacity:0;white-space:nowrap;}
   #p2.play .mineLabel{animation:fade .9s ease 2.3s forwards;}
 
   /* ===================== PAGE 3 (slide from right) ===================== */
   #p3 .spark{position:absolute;z-index:1;color:var(--gold);opacity:0;pointer-events:none;}
   #p3.play .spark{animation:twinkle 2.6s ease-in-out infinite;}
   @keyframes twinkle{0%,100%{opacity:0;transform:scale(.5);}50%{opacity:.85;transform:scale(1);}}
-  /* soft glow halo behind the flyer */
-  #p3 .halo{position:absolute;top:42%;left:50%;z-index:1;width:min(70vw,420px);height:min(70vw,420px);
-    transform:translate(-50%,-50%) scale(.6);opacity:0;border-radius:50%;
-    background:radial-gradient(circle, rgba(236,208,111,.55) 0%, rgba(236,208,111,.18) 45%, transparent 70%);
-    filter:blur(8px);}
-  #p3.play .halo{animation:haloIn 1.4s ease 1.1s forwards;}
+  /* a wide, weak warm wash rather than the old disc. at 55% gold inside a
+     420px circle it rendered as a hard yellow blob with a visible edge sitting
+     behind her, and the blur only softened the rim. */
+  #p3 .halo{position:absolute;top:44%;left:50%;z-index:1;width:min(112vw,760px);height:min(112vw,760px);
+    transform:translate(-50%,-50%) scale(.7);opacity:0;border-radius:50%;
+    background:radial-gradient(circle, rgba(217,169,74,.20) 0%, rgba(217,169,74,.07) 42%, transparent 68%);}
+  #p3.play .halo{animation:haloIn 1.6s ease 1.1s forwards;}
   @keyframes haloIn{to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
-  /* the source cutout ends in a flat horizontal cut across the hem. the mask
-     feathers that edge into the paper so it reads as a dissolve, not a crop. */
+  /* no mask-image here any more. masking the element promoted it to its own
+     compositing layer, and the layer's rectangle showed through as a pale box
+     around her on every render. the hem is feathered into fly-soft.png itself
+     instead, which also drops the asset from 2.5 MB to 47 KB. */
   #p3 .flyer{position:absolute;top:44%;left:50%;z-index:2;
-    height:min(54vh,480px);width:auto;max-width:88vw;object-fit:contain;
-    filter:drop-shadow(0 20px 34px rgba(19,15,12,.18));
-    -webkit-mask-image:linear-gradient(180deg,#000 76%,rgba(0,0,0,.55) 90%,transparent 100%);
-    mask-image:linear-gradient(180deg,#000 76%,rgba(0,0,0,.55) 90%,transparent 100%);
+    width:min(90vw,460px);height:auto;
+    filter:drop-shadow(0 22px 36px rgba(19,15,12,.20));
     transform:translate(170%,-50%) rotate(-6deg);opacity:0;}
   /* slides in from the right, STOPS, then a soft hover in place */
   #p3.play .flyer{animation:slideStop 1.5s cubic-bezier(.18,.7,.25,1) .2s forwards, hover 5s ease-in-out 1.7s infinite;}
@@ -210,7 +223,7 @@
     35%{opacity:1;} 100%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg);}}
   @keyframes hover{0%,100%{transform:translate(-50%,-50%) rotate(-4deg);}
     50%{transform:translate(-50%,-53%) rotate(-2.5deg);}}
-  #p3 .flyEmoji{display:grid;place-items:center;font-size:130px;height:min(54vh,480px);}
+  #p3 .flyEmoji{display:grid;place-items:center;font-size:130px;height:min(46vh,400px);}
   #p3 .trail{position:absolute;z-index:1;color:var(--gold);opacity:0;pointer-events:none;}
   #p3.play .trail{animation:poof 1.2s ease forwards;}
   @keyframes poof{0%{opacity:0;transform:scale(.3);}25%{opacity:.95;transform:scale(1);}
@@ -233,15 +246,19 @@
     40%{transform:translate(9px,-5px);}60%{transform:translate(-5px,3px);}80%{transform:translate(4px,-2px);}}
   /* was 94vw — the sign overran the hairline frame by about 8px a side, which
      reads as a mistake rather than a bleed. 84vw sits inside it cleanly. */
+  /* the sign is a solid block of red and the caption is a quiet serif line, so
+     22px let it crowd the edge. it needs to read as a separate beat. */
   #p4 .signwrap{position:relative;display:grid;place-items:center;
-    width:min(84vw,430px);height:min(84vw,430px);margin-bottom:22px;}
+    width:min(80vw,410px);height:min(80vw,410px);margin-bottom:clamp(34px,5.5vh,54px);}
   #p4 .sign{position:absolute;width:min(84vw,430px);height:min(84vw,430px);opacity:0;transform:scale(.3) rotate(-8deg);}
   #p4.play .sign{animation:signIn .55s cubic-bezier(.2,1.4,.3,1) .25s forwards;}
   @keyframes signIn{to{opacity:1;transform:scale(1) rotate(0);}}
   #p4 .sign svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 18px rgba(19,15,12,.22));}
+  /* cream on a solid red octagon, the way a real sign is built. it used to be
+     red type inside a hollow red outline with a muddy grey keyline between
+     them, which read as a shape with a word parked on it rather than a sign. */
   #p4 .stopbig{position:relative;font-family:'Archivo Black',sans-serif;font-size:min(19vw,105px);
-    line-height:.9;color:var(--red);letter-spacing:-.035em;
-    text-shadow:0 3px 0 rgba(19,15,12,.1);
+    line-height:.9;color:var(--surface);letter-spacing:-.035em;
     opacity:0;transform:scale(3) rotate(-4deg);}
   #p4.play .stopbig{animation:slam .55s cubic-bezier(.2,1.3,.3,1) .25s forwards;}
   @keyframes slam{0%{opacity:0;transform:scale(3) rotate(-4deg);}
@@ -298,16 +315,19 @@
 
   .choices{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;
     width:min(84vw,360px);}
+  /* these were unbordered white slabs: the hairline was too faint to see, so
+     they read as gaps in the paper. a proper vermilion keyline and tighter
+     proportions make them look like something printed and pressable. */
   .choice{font-family:'Jost',sans-serif;font-weight:400;font-size:var(--t-sm);letter-spacing:.14em;
     text-transform:uppercase;
-    padding:18px 22px;border-radius:2px;border:1px solid var(--rule);
+    padding:16px 22px;border-radius:2px;border:1px solid var(--line);
     background:var(--surface);color:var(--text);cursor:pointer;
     opacity:0;transform:translateY(14px);
     transition:background .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease),
       transform .15s ease,box-shadow .35s var(--ease);
-    box-shadow:0 6px 16px rgba(19,15,12,.05);}
+    box-shadow:0 2px 0 rgba(198,63,44,.14);}
   .choice:hover{background:var(--red);border-color:var(--red);color:var(--surface);
-    box-shadow:0 12px 26px rgba(198,63,44,.22);}
+    box-shadow:0 8px 20px rgba(198,63,44,.24);}
   .choice:active{transform:scale(.98);}
   .choice.selected{background:var(--red);border-color:var(--red);color:var(--surface);}
   #p6.play .choice{animation:rise 1s ease forwards;}
@@ -367,7 +387,28 @@
      the display step is deliberately left alone — it already fills its line.
      the height condition keeps this away from short laptops, where the
      step-down block above is the one that has to win. */
-  @media (min-width:1000px) and (min-height:840px){
+  /* a 1440x900 laptop is wide but genuinely short for this layout: page one's
+     photo, its two-line sentence and the display line together overran the
+     padded box by about 20px, so CONTINUE sat on the descenders. phones never
+     match min-width:820, so their full scale is untouched. */
+  @media (min-width:820px) and (max-height:920px){
+    :root{
+      --t-display:clamp(2.1rem,7vw,3.3rem);
+      --t-xl:2.6rem; --t-lg:1.95rem; --t-md:1.45rem; --t-sm:1.05rem;
+    }
+    #p1 .frame img,#p1 .frame .ph{height:min(42vh,430px);}
+    #p1 .frame{padding:11px 11px 30px;margin-bottom:clamp(18px,3vh,26px);}
+    #p3 .flyer{width:min(46vw,380px);}
+    #p4 .signwrap{width:min(34vw,340px);height:min(34vw,340px);}
+    #p4 .stopbig{font-size:min(5.4vw,74px);}
+    #p5 .carwrap{height:min(34vh,300px);}
+    #p15 .cakeStage{width:min(34vw,320px);}
+  }
+
+  /* min-height is 921 so this and the wide-but-short block above are mutually
+     exclusive — they used to overlap on a 1440x900 screen, where whichever came
+     last silently won both sets of sizes. */
+  @media (min-width:1000px) and (min-height:921px){
     :root{
       --t-xl:3.3rem;
       --t-lg:2.4rem;
@@ -398,7 +439,7 @@
     font-size:calc(var(--t-md) * .86);
     letter-spacing:.005em;color:var(--text);opacity:0;transform:translateY(10px);
     max-width:min(var(--measure),34ch);line-height:1.45;}
-  .subline em{font-style:italic;color:var(--red);}
+  .subline em{font-style:italic;color:var(--red-deep);}
   .play .r1{animation:rise 1s ease .3s forwards;}
   .play .r2{animation:rise 1s ease 1s forwards;}
   .play .r3{animation:rise 1s ease 1.8s forwards;}
@@ -407,28 +448,21 @@
   .stack{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;}
   .stack .subline{margin-top:8px;}
 
-  /* progress + music.
-     twelve red hearts strung across the top were the loudest thing on every
-     screen and collided with the hairline frame. a hairline rule with a
-     filling segment and a set-in counter does the same job and disappears
-     into the layout the way page furniture should. */
-  /* the rule itself rides the very top edge, full bleed, so it never fights
-     the back link or the hairline frame for the same 30px of corner */
+  /* progress.
+     one indicator, not two: the "01 / 12" counter that used to sit bottom-left
+     said exactly what this rule says, and it put a fourth piece of furniture in
+     the corners alongside BACK, CONTINUE and MUSIC. the rule rides the very top
+     edge, full bleed, so it never fights the back link for the same corner. */
   .progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:32;pointer-events:none;
     background:var(--rule);}
   .progress .fill{display:block;height:100%;width:0;background:var(--red);
     transition:width .9s var(--ease);}
-  /* the counter takes the empty bottom-left corner, balancing MUSIC top-right */
-  .counter{position:fixed;bottom:clamp(30px,5vh,44px);left:var(--pad-x);z-index:30;pointer-events:none;
-    font-family:'Jost',sans-serif;font-weight:400;font-size:.58rem;letter-spacing:.22em;
-    color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .counter b{font-weight:500;color:var(--red);}
 
   .music{position:fixed;top:clamp(26px,4.4vh,38px);right:var(--pad-x);z-index:31;cursor:pointer;
     display:flex;align-items:center;gap:8px;
     color:var(--ink-soft);font-family:'Jost',sans-serif;font-size:var(--t-label);
     letter-spacing:var(--track-label);text-transform:uppercase;transition:color .3s ease;}
-  .music:hover{color:var(--red);}
+  .music:hover{color:var(--red-deep);}
   .music .disc{width:10px;height:10px;border-radius:50%;border:1.4px dashed var(--red);}
   .music.playing .disc{animation:discSpin 2.2s linear infinite;}
   @keyframes discSpin{to{transform:rotate(360deg);}}
@@ -461,8 +495,7 @@
     color:var(--red);border:4px solid var(--red);border-radius:3px;
     background:rgba(198,63,44,.07);
     padding:clamp(18px,2.6vh,26px) clamp(30px,5vw,52px);white-space:nowrap;
-    opacity:0;transform:scale(.7) rotate(-2.5deg);position:relative;
-    box-shadow:0 16px 34px rgba(19,15,12,.12);}
+    opacity:0;transform:scale(.7) rotate(-2.5deg);position:relative;}
   #p7 .stamp::before{content:"";position:absolute;inset:6px;border:1px solid var(--red);
     border-radius:1px;opacity:.45;}
   #p7.play .stamp{animation:stampPress7 .55s cubic-bezier(.2,1.1,.3,1) .45s forwards;}
@@ -505,7 +538,7 @@
     display:grid;place-items:center;font-size:17px;flex:none;}
   #p9 .chathead .who{font-family:'Jost',sans-serif;font-weight:500;font-size:.8rem;
     letter-spacing:.04em;text-align:left;line-height:1.25;}
-  #p9 .chathead .who small{display:block;font-weight:400;font-size:.58rem;color:var(--red);
+  #p9 .chathead .who small{display:block;font-weight:400;font-size:.58rem;color:var(--red-deep);
     letter-spacing:.18em;text-transform:uppercase;margin-top:2px;}
   /* no scroll-behavior:smooth here — the smooth animation silently no-ops in
      some engines, and every scroll-to-bottom landed at 0, so the newest
@@ -531,10 +564,10 @@
   .bub.typing i:nth-child(2){animation-delay:.15s;}
   .bub.typing i:nth-child(3){animation-delay:.3s;}
   @keyframes dotHop{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
-  #p9 .skip{position:absolute;top:20px;right:20px;z-index:2;font-family:'Jost',sans-serif;
+  #p9 .skip{position:absolute;top:22px;right:20px;z-index:2;font-family:'Jost',sans-serif;
     font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);
     cursor:pointer;transition:color .3s ease;}
-  #p9 .skip:hover{color:var(--red);}
+  #p9 .skip:hover{color:var(--red-deep);}
   #p9 .verdict{position:relative;z-index:1;margin-top:clamp(20px,3.4vh,30px);font-weight:500;font-style:italic;
     font-size:var(--t-md);line-height:1.35;max-width:var(--measure);
     color:var(--text);opacity:0;transform:translateY(12px);}
@@ -554,18 +587,18 @@
   .scard.top:active{cursor:grabbing;}
   .scard .inner{height:100%;border:1px solid var(--rule);border-radius:2px;padding:30px 24px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;pointer-events:none;}
-  .scard .doodle{width:88px;height:88px;}
+  .scard .doodle{width:104px;height:104px;}
   .scard .doodle svg{width:100%;height:100%;display:block;}
   .scard .say{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:var(--t-md);
     line-height:1.36;color:var(--text);max-width:22ch;text-align:center;}
   .scard .say b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:.84em;
     letter-spacing:-.02em;color:var(--red);}
   .scard .num{position:absolute;top:22px;left:24px;font-family:'Jost',sans-serif;font-size:.58rem;
-    letter-spacing:.22em;color:var(--red);font-variant-numeric:tabular-nums;}
+    letter-spacing:.22em;color:var(--red-deep);font-variant-numeric:tabular-nums;}
   /* the stack fans 33px below the top card, so a 24px gap put this label on
      top of the pile. clear the fan first, then breathe. */
   #p10 .tap{position:relative;z-index:1;margin-top:clamp(48px,7vh,62px);font-family:'Jost',sans-serif;
-    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red);opacity:0;}
+    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red-deep);opacity:0;}
   #p10.play .tap{animation:fade 1s ease 1.4s forwards;}
 
   /* ============ P11 — that was the whole plan ============ */
@@ -576,7 +609,7 @@
     max-width:var(--measure);color:var(--text);opacity:0;transform:translateY(16px);}
   #p12.play .askline{animation:rise 1.4s ease .3s forwards;}
   #p12 .asksub{font-family:'Jost',sans-serif;font-size:var(--t-label);letter-spacing:var(--track-label);
-    text-transform:uppercase;color:var(--red);opacity:0;transform:translateY(10px);}
+    text-transform:uppercase;color:var(--red-deep);opacity:0;transform:translateY(10px);}
   #p12.play .asksub{animation:rise 1.2s ease 1s forwards;}
 
   #p12 .floater{position:fixed;z-index:6;padding:17px 32px;border-radius:2px;
@@ -610,10 +643,13 @@
   #p13 .abeat{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
     width:min(86vw,540px);cursor:pointer;-webkit-tap-highlight-color:transparent;}
   #p13 .abeat.out{animation:beatOut .35s ease forwards;}
+  @keyframes beatOut{to{opacity:0;transform:translateY(-14px);}}
   #p13 .aname{font-family:'Archivo Black',sans-serif;font-size:var(--t-xl);letter-spacing:-.03em;
     line-height:1.04;color:var(--red);opacity:0;transform:translateY(14px);}
   #p13 .abeat.go .aname{animation:rise .8s ease .1s forwards;}
-  #p13 .atrack{position:relative;width:100%;height:100px;margin:28px 0 8px;}
+  /* the sprites sit in the top of this box, so the old 100px left a band of
+     dead space under them and pushed the caption away from its own picture */
+  #p13 .atrack{position:relative;width:100%;height:78px;margin:24px 0 4px;}
   #p13 .abeat.tall .atrack{height:150px;}
   #p13 .atrack .spr{position:absolute;font-size:36px;line-height:1;}
   #p13 .acap{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:var(--t-md);
@@ -629,7 +665,7 @@
     transition:opacity .4s ease,transform .4s ease;}
   #p13 .adots span.on{opacity:1;transform:scale(1.3);}
   #p13 .ahint{position:relative;z-index:1;margin-top:14px;font-family:'Jost',sans-serif;
-    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red);opacity:0;}
+    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red-deep);opacity:0;}
   #p13.play .ahint{animation:fade 1s ease 1.2s forwards, hintPulse 2.2s ease 2.4s infinite;}
   /* kart */
   #p13 .himKart{top:22px;left:0;transform:scaleX(-1);}
@@ -682,10 +718,10 @@
   @keyframes trophyPop{60%{opacity:1;transform:translateY(2px) scale(1.15) rotate(4deg);}
     100%{opacity:1;transform:translateY(0) scale(1) rotate(0);}}
   .acts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,1fr);
-    gap:12px;width:min(90vw,460px);margin:clamp(20px,3.4vh,28px) 0 8px;}
-  .act{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:2px;cursor:pointer;
-    padding:24px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;
-    box-shadow:0 10px 24px rgba(19,15,12,.06);opacity:0;transform:translateY(16px);
+    gap:12px;width:min(86vw,460px);margin:clamp(20px,3.4vh,28px) 0 8px;}
+  .act{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:2px;cursor:pointer;
+    padding:26px 12px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;
+    box-shadow:0 2px 0 rgba(198,63,44,.12);opacity:0;transform:translateY(16px);
     transition:border-color .3s ease,background .3s ease,transform .2s ease,box-shadow .3s ease;}
   /* one base rule so every card animates in, however many there are —
      a per-index list silently drops any card past the last nth-child */
@@ -695,13 +731,13 @@
   #p14.play .act:nth-child(4){animation-delay:1.5s;}
   /* the entrance animation fills forwards with transform:none, which outranks
      these — !important lets the hover/press feedback through once it's settled */
-  .act:hover{transform:translateY(-5px) rotate(-1deg) !important;box-shadow:0 16px 32px rgba(19,15,12,.12);}
+  .act:hover{transform:translateY(-5px) rotate(-1deg) !important;box-shadow:0 14px 28px rgba(19,15,12,.12);}
   .act:active{transform:scale(.96) !important;}
-  .act .aemj{font-size:38px;}
+  .act .aemj{font-size:42px;line-height:1;}
   .act .alab{font-family:'Jost',sans-serif;font-size:var(--t-label);letter-spacing:.18em;
     text-transform:uppercase;color:var(--text);}
   .act.selected{border-color:var(--red);background:rgba(198,63,44,.06);}
-  .act .win{position:absolute;top:6px;right:-8px;font-family:'Archivo Black',sans-serif;font-size:.58rem;
+  .act .win{position:absolute;top:6px;right:-2px;font-family:'Archivo Black',sans-serif;font-size:.58rem;
     letter-spacing:.1em;color:var(--red);border:2.5px solid var(--red);border-radius:4px;padding:4px 7px;
     background:rgba(255,255,255,.9);opacity:0;transform:scale(3);pointer-events:none;}
   .act.selected .win{animation:stampIn .35s cubic-bezier(.2,1.2,.3,1) forwards;}
@@ -715,11 +751,12 @@
   .lockbtn:active{transform:scale(.96);}
 
   /* ============ P15 — cake + ticket ============ */
-  #p15 .cakeStage{position:relative;z-index:1;width:min(80vw,340px);opacity:0;transform:translateY(16px);}
+  #p15 .cakeStage{position:relative;z-index:1;width:min(86vw,380px);opacity:0;transform:translateY(16px);}
   #p15.play .cakeStage{animation:rise 1s ease .4s forwards;}
   #p15 .cakeStage svg{width:100%;height:auto;display:block;overflow:visible;}
   #p15 .flame{transform-origin:center bottom;transform-box:fill-box;cursor:pointer;
     animation:flick .32s ease-in-out infinite alternate;}
+  #p15 .flame:focus-visible{outline:2px solid var(--red);outline-offset:6px;}
   @keyframes flick{0%{transform:scale(1) skewX(-3deg);}100%{transform:scale(1.14,1.26) skewX(4deg);}}
   #p15 .flame.out{animation:none;opacity:0;transition:opacity .25s ease;pointer-events:none;}
   #p15 .smokep{opacity:0;transform-box:fill-box;transform-origin:center bottom;}
@@ -727,7 +764,7 @@
   @keyframes smokeUp{0%{opacity:.8;transform:translateY(0) scale(.6);}
     100%{opacity:0;transform:translateY(-46px) scale(1.5);}}
   #p15 .blowhint{position:relative;z-index:1;margin-top:16px;font-family:'Jost',sans-serif;
-    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red);opacity:0;}
+    font-size:var(--t-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--red-deep);opacity:0;}
   #p15.play .blowhint{animation:fade 1s ease 1.4s forwards, hintPulse 2s ease 2.4s infinite;}
   @keyframes hintPulse{50%{opacity:.45;}}
   #p15 .ticket{position:relative;z-index:1;width:min(90vw,420px);background:var(--surface);
@@ -796,43 +833,45 @@
 <body>
 
 <!-- =========================================================
-     EDIT: your photo files (all in the same folder).
-       picture.JPG = his baby photo (page 1)
-       me1.png, me2.png, me3.png... = your face cutouts, scattered on page 2.
-                     Add as many as you like (they don't all need to exist —
-                     missing ones just fall back to an emoji sticker).
-       fly.png     = you cut out, arms-wide (the flying screen)
-       song.mp3    = the song for the music button (any mp3, renamed to song.mp3)
-       us.mp4      = your video together. After Happy Birthday the screen fades to black,
-                     the video plays, and when it ends the final ticket appears.
+     EDIT: your files (all in the same folder).
+       picture.JPG    = his baby photo (page 1)
+       fly-soft.webp  = you cut out, arms-wide (the flying screen). generated
+                        from fly.png: cropped, resized and with the hem faded
+                        out in the file itself. fly-soft.png is the fallback
+                        for anything too old to read webp.
+       song.mp3       = the song for the music button (any mp3, renamed).
+                        with no such file the MUSIC button removes itself.
+       us.mp4         = your video together. after the candles the screen fades
+                        to black, the video plays, then the ticket appears.
      ========================================================= -->
 <script>
   const PHOTO_URL = "picture.JPG";
-  const SCATTER_FACES = ["me1.png","me2.png","me3.png","me4.png","me5.png","me6.png"];
-  const FLY = "fly.png";
+  const FLY     = "fly-soft.webp";
+  const FLY_ALT = "fly-soft.png";
 </script>
 
 <!-- ===================== PAGE 1 ===================== -->
 <section class="screen active" id="p1">
   <div class="frame"><div class="keyline" id="photo"></div></div>
   <h1>
-    <span class="setup">Twenty-six years ago, this cutie was born who grew up to be my</span>
+    <span class="setup">Twenty-six years ago, this cutie was born. Today he is my</span>
     <span class="pop">favorite person.</span>
   </h1>
-  <div class="next" onclick="goTo('p2')"><div class="line"></div><span>continue</span></div>
+  <button class="next" type="button" onclick="goTo('p2')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 2 ===================== -->
 <section class="screen" id="p2">
   <p class="line2">I may not have been there for all twenty-six of them&hellip;</p>
   <div class="years">
-    <div class="rail" id="yearRail"><div class="glow"></div></div>
-    <div class="baseline"></div>
-    <div class="brace"></div>
-    <span class="mineLabel">the 8 I got</span>
+    <div class="rail" id="yearRail">
+      <div class="baseline"></div>
+      <div class="brace"></div>
+      <span class="mineLabel">the 8 I got</span>
+    </div>
   </div>
-  <div class="back" onclick="goTo('p1')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next2" onclick="goTo('p3')"><div class="line"></div><span>continue</span></div>
+  <button class="back" type="button" onclick="goTo('p1')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next2" onclick="goTo('p3')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 3 ===================== -->
@@ -840,10 +879,10 @@
   <div class="halo"></div>
   <div id="flyer-slot"></div>
   <p class="line3">but I want to be there for the<em>remaining 26.</em></p>
-  <div class="back" onclick="goTo('p2')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next3" onclick="goTo('p4')">
-    <div class="line"></div><span>continue</span>
-  </div>
+  <button class="back" type="button" onclick="goTo('p2')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next3" onclick="goTo('p4')">
+    <span class="line"></span><span>continue</span>
+  </button>
 </section>
 
 <!-- ===================== PAGE 4 ===================== -->
@@ -853,20 +892,20 @@
     <div class="signwrap">
       <div class="sign">
         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="31,3 69,3 97,31 97,69 69,97 31,97 3,69 3,31" fill="#C63F2C"/>
           <polygon points="31,3 69,3 97,31 97,69 69,97 31,97 3,69 3,31"
-                   fill="rgba(218,2,14,.0)" stroke="#C63F2C" stroke-width="3.5"/>
-          <polygon points="31,3 69,3 97,31 97,69 69,97 31,97 3,69 3,31"
-                   fill="none" stroke="rgba(19,15,12,.25)" stroke-width="1" transform="scale(.9) translate(5.5,5.5)"/>
+                   fill="none" stroke="#FFFCF6" stroke-width="2.2"
+                   transform="translate(50,50) scale(.88) translate(-50,-50)"/>
         </svg>
       </div>
       <div class="stopbig">STOP!</div>
     </div>
     <div class="line4">This is not about me.</div>
   </div>
-  <div class="back" onclick="goTo('p3')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next4" onclick="goTo('p5')">
-    <div class="line"></div><span>continue</span>
-  </div>
+  <button class="back" type="button" onclick="goTo('p3')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next4" onclick="goTo('p5')">
+    <span class="line"></span><span>continue</span>
+  </button>
 </section>
 
 <!-- ===================== PAGE 5 ===================== -->
@@ -915,10 +954,10 @@
 
   <h1 class="ride5"><span class="l1">It's your ride today,</span><span class="sir">sir.</span></h1>
 
-  <div class="back" onclick="goTo('p4')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next5" onclick="goTo('p6')">
-    <div class="line"></div><span>continue</span>
-  </div>
+  <button class="back" type="button" onclick="goTo('p4')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next5" onclick="goTo('p6')">
+    <span class="line"></span><span>continue</span>
+  </button>
 </section>
 
 <!-- ===================== PAGE 6 ===================== -->
@@ -931,7 +970,7 @@
     <button class="choice" onclick="pickChoice(this)">I'm excited!!! 🎉</button>
     <button class="choice" onclick="pickChoice(this)">No! 🙅</button>
   </div>
-  <div class="back" onclick="goTo('p5')"><span class="arw">&#8592;</span>back</div>
+  <button class="back" type="button" onclick="goTo('p5')"><span class="arw">&#8592;</span>back</button>
 </section>
 
 <!-- ===================== PAGE 6b (googly eyes) ===================== -->
@@ -945,7 +984,7 @@
     <button class="choice" style="animation:rise 1s ease 1.2s forwards;" onclick="sureAnswer(true)">Yes</button>
     <button class="choice" style="animation:rise 1s ease 1.4s forwards;" onclick="sureAnswer(false)">No</button>
   </div>
-  <div class="back" onclick="goTo('p6')"><span class="arw">&#8592;</span>back</div>
+  <button class="back" type="button" onclick="goTo('p6')"><span class="arw">&#8592;</span>back</button>
 </section>
 
 <!-- ===================== PAGE 7 (rubber stamp) ===================== -->
@@ -957,8 +996,8 @@
     </div>
     <p class="resp2" id="resp2"></p>
   </div>
-  <div class="back" onclick="goTo('p6')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next7" onclick="goTo('p8')"><div class="line"></div><span>continue</span></div>
+  <button class="back" type="button" onclick="goTo('p6')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next7" onclick="goTo('p8')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 8 (soooo… bouncing) ===================== -->
@@ -966,31 +1005,31 @@
   <div class="soo" id="sooWord"></div>
   <p class="bigline r2" style="font-weight:500;">Brace yourself.</p>
   <p class="subline r3" style="margin-top:14px;">It's time you saw yourself the way I see you. And yes, I'm <em>definitely</em> making it cringey &#128521;</p>
-  <div class="back" onclick="goTo('p7')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next8" onclick="goTo('p9')"><div class="line"></div><span>continue</span></div>
+  <button class="back" type="button" onclick="goTo('p7')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next8" onclick="goTo('p9')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 9 (the chat) ===================== -->
 <section class="screen" id="p9">
   <div class="phone">
-    <div class="skip" onclick="skipChat()">skip &#8250;</div>
+    <button class="skip" type="button" onclick="skipChat()">skip &#8250;</button>
     <div class="chathead">
       <div class="avatar">&#127874;</div>
     </div>
     <div class="chatlog" id="chatlog"></div>
   </div>
   <p class="verdict" id="verdict">And that, my friend, is how I see you.</p>
-  <div class="back" onclick="goTo('p8')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next9" onclick="goTo('p10')"><div class="line"></div><span>continue</span></div>
+  <button class="back" type="button" onclick="goTo('p8')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next9" onclick="goTo('p10')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 10 (swipe the deck) ===================== -->
 <section class="screen" id="p10">
-  <p class="deckhead">through my eyes &middot; swipe to keep going</p>
+  <p class="deckhead">through my eyes</p>
   <div class="stackzone" id="stackzone"></div>
   <p class="tap" id="deckTap">swipe or tap the card</p>
-  <div class="back" onclick="goTo('p9')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next10" onclick="goTo('p11')"><div class="line"></div><span>continue</span></div>
+  <button class="back" type="button" onclick="goTo('p9')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next10" onclick="goTo('p11')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 11 (that was the whole plan) ===================== -->
@@ -998,34 +1037,34 @@
   <div class="stack">
     <h1 class="popline r1">Are you cringing?</h1>
     <p class="bigline r2">That was the whole plan.</p>
-    <p class="subline r3"><em>&ldquo;wink wink&rdquo;</em> &#128521;</p>
+    <p class="subline r3"><em>&ldquo;wink wink&rdquo;</em></p>
   </div>
-  <div class="back" onclick="goTo('p10')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next11" onclick="goTo('p12')"><div class="line"></div><span>continue</span></div>
+  <button class="back" type="button" onclick="goTo('p10')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next11" onclick="goTo('p12')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 12 (yes/no ping pong) ===================== -->
 <section class="screen" id="p12">
   <div class="ask12">
     <p class="askline">So, what do you want to do today?</p>
-    <p class="asksub">Do you think you can choose?</p>
+    <p class="asksub">DO YOU THINK YOU HAVE A CHOICE?</p>
   </div>
-  <div class="floater yes" id="yesBtn" onclick="yesClicked()">YES</div>
-  <div class="floater no" id="noBtn" onclick="illusion(false)">NO</div>
+  <button class="floater yes" type="button" id="yesBtn" onclick="yesClicked()">YES</button>
+  <button class="floater no" type="button" id="noBtn" onclick="illusion(false)">NO</button>
   <div class="stampOverlay" id="p12stamp">
     <div class="stamp12">CORRECT &#10003;</div>
     <p class="stampsub">Choice is just an illusion.</p>
   </div>
-  <div class="back" onclick="goTo('p11')"><span class="arw">&#8592;</span>back</div>
+  <button class="back" type="button" onclick="goTo('p11')"><span class="arw">&#8592;</span>back</button>
 </section>
 
 <!-- ===================== PAGE 13 (bummers, one at a time) ===================== -->
 <section class="screen" id="p13">
   <div class="abeat" id="abeat" onclick="actNext()"></div>
   <div class="adots"><span></span><span></span><span></span><span></span></div>
-  <p class="ahint" id="actHint" onclick="actNext()">tap to continue</p>
-  <div class="back" onclick="goTo('p12')"><span class="arw">&#8592;</span>back</div>
-  <div class="next" id="next13" onclick="goTo('p14')"><div class="line"></div><span>continue</span></div>
+  <button class="ahint" type="button" id="actHint" onclick="actNext()">tap to continue</button>
+  <button class="back" type="button" onclick="goTo('p12')"><span class="arw">&#8592;</span>back</button>
+  <button class="next" type="button" id="next13" onclick="goTo('p14')"><span class="line"></span><span>continue</span></button>
 </section>
 
 <!-- ===================== PAGE 14 (choose your wins) ===================== -->
@@ -1036,25 +1075,25 @@
   </div>
   <p class="subline r2" style="margin-top:12px;margin-bottom:28px;">pick as many as you want - you're winning either way &#128521;</p>
   <div class="acts" id="acts">
-    <div class="act" data-act="kart" onclick="toggleAct(this)">
+    <button class="act" type="button" data-act="kart" onclick="toggleAct(this)">
       <span class="win">WINNER &#10003;</span>
       <div class="aemj">&#127950;&#65039;</div><div class="alab">Go-karting</div>
-    </div>
-    <div class="act" data-act="golf" onclick="toggleAct(this)">
+    </button>
+    <button class="act" type="button" data-act="golf" onclick="toggleAct(this)">
       <span class="win">WINNER &#10003;</span>
       <div class="aemj">&#9971;</div><div class="alab">Golfing</div>
-    </div>
-    <div class="act" data-act="climb" onclick="toggleAct(this)">
+    </button>
+    <button class="act" type="button" data-act="climb" onclick="toggleAct(this)">
       <span class="win">WINNER &#10003;</span>
       <div class="aemj">&#129495;</div><div class="alab">Rock climbing</div>
-    </div>
-    <div class="act" data-act="home" onclick="toggleAct(this)">
+    </button>
+    <button class="act" type="button" data-act="home" onclick="toggleAct(this)">
       <span class="win">WINNER &#10003;</span>
       <div class="aemj">&#128584;</div><div class="alab">Lovemaking</div>
-    </div>
+    </button>
   </div>
   <button class="lockbtn" onclick="lockItIn()">locking it in &#8594;</button>
-  <div class="back" onclick="goTo('p13')"><span class="arw">&#8592;</span>back</div>
+  <button class="back" type="button" onclick="goTo('p13')"><span class="arw">&#8592;</span>back</button>
 </section>
 
 <!-- ===================== PAGE 15 (blow the candles) ===================== -->
@@ -1063,7 +1102,7 @@
     <div class="cakeStage" id="cakeStage">
       <svg viewBox="0 0 320 300">
         <!-- plate -->
-        <ellipse cx="160" cy="272" rx="130" ry="16" fill="#FFFFFF" stroke="#130F0C" stroke-width="3.5"/>
+        <ellipse cx="160" cy="272" rx="130" ry="16" fill="#FFFCF6" stroke="#130F0C" stroke-width="3.5"/>
         <!-- bottom tier -->
         <rect x="56" y="196" width="208" height="72" rx="8" fill="#C63F2C" stroke="#130F0C" stroke-width="3.5"/>
         <path d="M56 206 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q10 16 22 0 q6 10 10 4 V198 H56 z" fill="#FFF8EC" stroke="#130F0C" stroke-width="3"/>
@@ -1072,15 +1111,15 @@
         <path d="M92 150 q9 14 19 0 q9 14 19 0 q9 14 19 0 q9 14 19 0 q9 14 19 0 q9 14 19 0 q6 8 12 3 V142 H92 z" fill="#FFF8EC" stroke="#130F0C" stroke-width="3"/>
         <!-- sprinkles -->
         <g stroke-width="3" stroke-linecap="round">
-          <path d="M110 236 l6 -4" stroke="#D9A94A"/><path d="M150 246 l6 3" stroke="#FFF"/>
-          <path d="M196 234 l7 -2" stroke="#D9A94A"/><path d="M234 244 l5 -5" stroke="#FFF"/>
+          <path d="M110 236 l6 -4" stroke="#D9A94A"/><path d="M150 246 l6 3" stroke="#FFFCF6"/>
+          <path d="M196 234 l7 -2" stroke="#D9A94A"/><path d="M234 244 l5 -5" stroke="#FFFCF6"/>
           <path d="M120 176 l6 3" stroke="#C63F2C"/><path d="M188 180 l6 -3" stroke="#C63F2C"/>
         </g>
         <!-- candle "2" -->
         <g>
           <text x="122" y="128" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="58" fill="#C63F2C" stroke="#130F0C" stroke-width="2">2</text>
           <line x1="122" y1="78" x2="122" y2="66" stroke="#130F0C" stroke-width="3" stroke-linecap="round"/>
-          <path class="flame" id="flame1" onclick="blowOut(1)" d="M122 38 c9 12 9 20 0 26 c-9 -6 -9 -14 0 -26 z" fill="#D9A94A" stroke="#C63F2C" stroke-width="3"/>
+          <path class="flame" id="flame1" onclick="blowOut(1)" d="M122 38 c9 12 9 20 0 26 c-9 -6 -9 -14 0 -26 z" fill="#D9A94A" stroke="#C63F2C" stroke-width="3" tabindex="0" role="button" aria-label="blow out a candle"/>
           <circle cx="122" cy="52" r="20" fill="transparent" style="cursor:pointer;" onclick="blowOut(1)"/>
           <path class="smokep" id="smoke1" d="M122 60 q6 -8 0 -16 q-6 -8 0 -16" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" opacity="0"/>
         </g>
@@ -1088,7 +1127,7 @@
         <g>
           <text x="198" y="128" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="58" fill="#C63F2C" stroke="#130F0C" stroke-width="2">6</text>
           <line x1="198" y1="78" x2="198" y2="66" stroke="#130F0C" stroke-width="3" stroke-linecap="round"/>
-          <path class="flame" id="flame2" onclick="blowOut(2)" d="M198 38 c9 12 9 20 0 26 c-9 -6 -9 -14 0 -26 z" fill="#D9A94A" stroke="#C63F2C" stroke-width="3"/>
+          <path class="flame" id="flame2" onclick="blowOut(2)" d="M198 38 c9 12 9 20 0 26 c-9 -6 -9 -14 0 -26 z" fill="#D9A94A" stroke="#C63F2C" stroke-width="3" tabindex="0" role="button" aria-label="blow out a candle"/>
           <circle cx="198" cy="52" r="20" fill="transparent" style="cursor:pointer;" onclick="blowOut(2)"/>
           <path class="smokep" id="smoke2" d="M198 60 q6 -8 0 -16 q-6 -8 0 -16" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" opacity="0"/>
         </g>
@@ -1111,13 +1150,15 @@
 </section>
 
 <div class="progress" id="progress"><span class="fill" id="progressFill"></span></div>
-<div class="counter" id="counter"></div>
-<div class="music" id="musicBtn" onclick="toggleMusic()"><div class="disc"></div><span>music</span></div>
+<button class="music" type="button" id="musicBtn" onclick="toggleMusic()"><span class="disc"></span><span>music</span></button>
 <audio id="bgm" loop preload="none" src="song.mp3"></audio>
 
 <div class="blackout" id="blackout">
-  <video id="usvid" src="us.mp4" playsinline preload="auto"></video>
-  <div class="vskip" onclick="endVideo()">skip &#8250;</div>
+  <!-- preload="none": us.mp4 is 27 MB and this used to start downloading the
+       whole thing the moment the page opened, on whatever connection he's on.
+       it starts buffering at page 13 instead — two screens of head start. -->
+  <video id="usvid" src="us.mp4" playsinline preload="none"></video>
+  <button class="vskip" type="button" onclick="endVideo()">skip &#8250;</button>
 </div>
 
 <script>
@@ -1139,10 +1180,19 @@
 
   let started={};
   let musicTried=false;
+  /* with no song.mp3 next to the page this used to swallow the rejection and
+     leave MUSIC sitting in the corner of all fifteen screens doing nothing when
+     tapped. preload="none" means the <audio> error event may never fire, so the
+     failed play is the only reliable signal that there's no song. */
+  function hideMusic(){ document.getElementById('musicBtn').style.display='none'; }
   function tryMusic(){
     if(musicTried) return; musicTried=true;
     const a=document.getElementById('bgm'), b=document.getElementById('musicBtn');
-    a.play().then(()=>b.classList.add('playing')).catch(()=>{});
+    a.play().then(()=>b.classList.add('playing')).catch(()=>{
+      /* a browser blocking autoplay is not a missing file — only give up on
+         the button if the media itself failed to load. */
+      if(a.error || a.networkState===a.NETWORK_NO_SOURCE) hideMusic();
+    });
   }
   function goTo(id){
     tryMusic();
@@ -1306,16 +1356,6 @@
   }
 
   /* ---------- the swipe deck ---------- */
-  /* Benched to keep the extra padding out of the deck. Drop any of these
-     back into DECK to restore. "things that actually matter" was the
-     vaguest of the eight; "in action than in words" IS the chart, so it
-     would get made twice. "knows exactly what to say" moved into DECK. */
-  const DECK_BENCH=[
-    {say:'I see you as someone who thinks about <b>things that actually matter.</b>',
-     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="40" r="17"/><path d="M44 60 h12 M45 66 h10 M47 72 h6"/><path d="M50 14 v-7 M29 22 l-5 -5 M71 22 l5 -5 M22 40 h-7 M85 40 h-7" stroke="#C63F2C"/><path d="M44 38 q6 -7 12 0" stroke="#C63F2C"/></svg>'},
-    {say:'Someone who shows more <b>in action than in words.</b>',
-     svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#C63F2C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M56 12 L34 52 h14 L42 88 L70 42 H54 z"/></svg>'}
-  ];
   const DECK=[
     {say:'Someone with <b>few interests,</b> but ones you hold deeply.',
      svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="22" opacity=".4"/><circle cx="50" cy="50" r="14" opacity=".4"/><circle cx="50" cy="50" r="5" fill="#C63F2C" stroke="none"/></svg>'},
@@ -1327,7 +1367,7 @@
      svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 84 C22 64 20 40 36 34 c8 -3 14 4 14 4 s6 -7 14 -4 c16 6 14 30 -14 50 z" fill="rgba(198,63,44,.1)" stroke="#C63F2C" stroke-width="3.4"/><path d="M50 16 c8 10 16 16 14 28 c-1.5 8 -9 12 -14 8 c5 -5 6 -12 2 -18 c-3 6 -8 8 -12 5 c6 -8 6 -16 10 -23 z" fill="#D9A94A" stroke="none"/></svg>'},
     {say:'Someone who makes me feel <b>safe</b> just by being there.',
      svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 10 L82 22 v24 c0 22 -14 36 -32 44 C32 82 18 68 18 46 V22 z"/><path d="M50 66 c-12 -8 -13 -18 -6 -20 c3 -.8 6 2.6 6 2.6 s3 -3.4 6 -2.6 c7 2 6 12 -6 20 z" fill="#C63F2C" stroke="none"/></svg>'},
-    {say:'\u2026or by <b>lending me money</b> in need, hehe. Life saver!! \uD83D\uDCB8',
+    {say:'\u2026or by <b>lending me money</b> in need, hehe. \uD83D\uDCB8',
      svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="32" width="72" height="40" rx="4"/><circle cx="50" cy="52" r="12" stroke="#C63F2C"/><text x="50" y="59" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="17" fill="#C63F2C" stroke="none">$</text><circle cx="25" cy="52" r="2.4" fill="#130F0C" stroke="none"/><circle cx="75" cy="52" r="2.4" fill="#130F0C" stroke="none"/></svg>'},
     {say:'Someone who knows my <b>cycle,</b> and every mood it brings.',
      svg:'<svg viewBox="0 0 100 100" fill="none" stroke="#C63F2C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="32"/><path d="M50 18 A32 32 0 0 0 50 82 A22 22 0 0 1 50 18 Z" fill="#130F0C" stroke="none"/></svg>'}
@@ -1542,6 +1582,9 @@
   let actIdx=-1, actBusy=false, actDone=false;
   function startP13(){
     document.getElementById('p13').classList.add('play');
+    /* start pulling the video down now so it's ready when the candles go out */
+    const v=document.getElementById('usvid');
+    v.preload='auto'; try{ v.load(); }catch(e){}
     actNext();
   }
   function actNext(){
@@ -1598,6 +1641,9 @@
     const s=document.getElementById('smoke'+n);
     s.classList.add('go');
     if(blown[1]&&blown[2]){
+      /* "One more! Big breath" is up for 2.6s, so blowing the second candle
+         quickly used to leave it sitting over the ticket at the finale */
+      hideToast();
       // the entrance animation fills forwards (transform:none) and outranks the
       // .done scale rule, so the cake stayed full-size while the negative margins
       // still applied — the ticket landed on top of it. Drop the finished
@@ -1659,42 +1705,37 @@
   }
 
   /* ---------- progress rule + counter + music ---------- */
-  const pad2=n=>String(n).padStart(2,'0');
   function setProgress(n){
     document.getElementById('progressFill').style.width=(n/TOTAL_STEPS*100)+'%';
-    document.getElementById('counter').innerHTML='<b>'+pad2(n)+'</b> / '+pad2(TOTAL_STEPS);
   }
   setProgress(1);
 
   /* if there's no song.mp3 sitting next to the page, the button quietly
      removes itself. it used to stay put and pop a "add a song.mp3 file"
      toast \u2014 a note to the builder, shown to the birthday boy. */
-  (function(){
-    const a=document.getElementById('bgm'), b=document.getElementById('musicBtn');
-    a.addEventListener('error',()=>{ b.style.display='none'; });
-  })();
+  document.getElementById('bgm').addEventListener('error',hideMusic);
   function toggleMusic(){
     musicTried=true;
     const a=document.getElementById('bgm'), b=document.getElementById('musicBtn');
     if(a.paused){
-      a.play().then(()=>b.classList.add('playing'))
-        .catch(()=>{ b.style.display='none'; });
+      a.play().then(()=>b.classList.add('playing')).catch(hideMusic);
     } else { a.pause(); b.classList.remove('playing'); }
   }
 
   function startP3(){
     const p3=document.getElementById('p3'); const slot=document.getElementById('flyer-slot');
-    if(FLY){
-      const img=document.createElement('img');img.className='flyer';img.src=FLY;img.alt='';
-      img.onerror=function(){const d=document.createElement('div');
-        d.className='flyer flyEmoji';d.textContent='\uD83E\uDD38\u200D\u2640\uFE0F';img.replaceWith(d);};
-      slot.appendChild(img);
-    } else {
-      const d=document.createElement('div');d.className='flyer flyEmoji';
-      d.textContent='\uD83E\uDD38\u200D\u2640\uFE0F';slot.appendChild(d);
-    }
+    const img=document.createElement('img');
+    img.className='flyer'; img.src=FLY; img.alt='';
+    /* webp first, the png next, and only then the stand-in emoji */
+    img.onerror=function(){
+      if(img.src.indexOf(FLY_ALT)<0){ img.src=FLY_ALT; return; }
+      const d=document.createElement('div');
+      d.className='flyer flyEmoji'; d.textContent='\uD83E\uDD38\u200D\u2640\uFE0F';
+      img.replaceWith(d);
+    };
+    slot.appendChild(img);
     const marks=['\u2726','\u2727','\u00B7','\u2735'];
-    for(let i=0;i<16;i++){
+    for(let i=0;i<11;i++){
       const s=document.createElement('div');s.className='spark';s.textContent=marks[i%marks.length];
       s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
       s.style.fontSize=(10+Math.random()*20)+'px';s.style.animationDelay=(Math.random()*2.5)+'s';
@@ -1736,96 +1777,39 @@
     setTimeout(()=>document.getElementById('next2').classList.add('show'), 2400);
   }
 
-  /* the original scattered-photo version, kept intact and unused so the
-     timeline can be swapped back out. calls makeSticker/DOODLES. */
-  function startP2Scatter(){
-    const p2 = document.getElementById('p2');
-    const W = window.innerWidth, H = window.innerHeight;
-    const FRAME = 34;                              // clear of the decorative border
-    const backZone = {x1:0, y1:0, x2:190, y2:78};   // keeps clear of "back"
-    const nextZone = {x1:0, y1:H-116, x2:W, y2:H};  // keeps clear of "continue"
-    const lineRect = document.querySelector('#p2 .line2').getBoundingClientRect();
-    const pad = 26;
-    const textZone = {x1:lineRect.left-pad, y1:lineRect.top-pad, x2:lineRect.right+pad, y2:lineRect.bottom+pad};
-
-    function hits(x,y,size,zone){
-      return !(x+size/2<zone.x1 || x-size/2>zone.x2 || y+size/2<zone.y1 || y-size/2>zone.y2);
-    }
-
-    // lay a grid across the whole screen so the 6 stickers land in distinct
-    // regions instead of clustering — orientation-aware so cells never end up
-    // narrower than the stickers themselves (which was collapsing them together)
-    const portrait = H > W;
-    const cols = portrait ? 2 : 3, rows = portrait ? 3 : 2;
-    const cellW = (W - 2*FRAME) / cols, cellH = (H - 2*FRAME) / rows;
-    const baseSize = Math.min(cellW, cellH);
-    const cells = [];
-    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) cells.push({c,r});
-    for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
-
-    const placed = [];
-    cells.forEach(({c,r})=>{
-      const size = Math.max(64, Math.min(150, baseSize*0.58 + Math.random()*baseSize*0.24));
-      const cx0 = FRAME + c*cellW, cy0 = FRAME + r*cellH;
-      let x, y, tries = 0;
-      do{
-        x = cx0 + size/2 + Math.random()*Math.max(cellW - size, 4);
-        y = cy0 + size/2 + Math.random()*Math.max(cellH - size, 4);
-        tries++;
-      } while(tries<25 && (hits(x,y,size,backZone) || hits(x,y,size,nextZone) || hits(x,y,size,textZone)));
-      // if this whole cell sits over the text, random retries can't escape it —
-      // snap the sticker fully above or below the text band instead
-      if(hits(x,y,size,textZone)){
-        const cellMidY = cy0 + cellH/2, textMidY = (textZone.y1+textZone.y2)/2;
-        y = cellMidY < textMidY
-          ? Math.max(FRAME+size/2, textZone.y1-size/2-8)
-          : Math.min(H-FRAME-size/2, textZone.y2+size/2+8);
-      }
-      if(hits(x,y,size,backZone)) y = Math.max(y, backZone.y2+size/2+8);
-      if(hits(x,y,size,nextZone)) y = Math.min(y, nextZone.y1-size/2-8);
-      // the text-band clamp above can pile two stickers on the same spot — separate them
-      placed.forEach(q=>{
-        const dx=x-q.x, dy=y-q.y, minD=(size+q.size)*0.42, dist=Math.hypot(dx,dy)||0.01;
-        if(dist<minD){ const push=(minD-dist); x+=(dx/dist)*push*0.6; y+=(dy/dist)*push*0.6; }
-      });
-      placed.push({x,y,size});
-    });
-
-    placed.forEach((p,i)=>{
-      const rot = (Math.random()*22-11);
-      const node = makeSticker(rot, i);
-      const shapes = ['50%','30px','14px','50% 50% 50% 14px'];
-      node.style.borderRadius = shapes[Math.floor(Math.random()*shapes.length)];
-      node.style.width = p.size+'px'; node.style.height = p.size+'px';
-      node.style.left = p.x+'px'; node.style.top = p.y+'px';
-      node.style.marginLeft = (-p.size/2)+'px'; node.style.marginTop = (-p.size/2)+'px';
-      node.style.animationDelay = (i*0.07)+'s';
-      p2.appendChild(node);
-    });
-
-    p2.classList.add('play');
-    setTimeout(()=>document.getElementById('next2').classList.add('show'), 1900);
-  }
-  /* stand-ins for any me*.png that isn't there yet \u2014 drawn in the same line
-     style as the swipe deck so a missing file reads as a choice, not a 404 */
-  const DOODLES=[
-    /* star   */ '<svg viewBox="0 0 100 100" fill="#D9A94A" stroke="#130F0C" stroke-width="5" stroke-linejoin="round"><path d="M50 10 C56 38 62 44 90 50 C62 56 56 62 50 90 C44 62 38 56 10 50 C38 44 44 38 50 10 z"/></svg>',
-    /* smiley */ '<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="50" r="34"/><circle cx="38" cy="42" r="3.5" fill="#130F0C"/><circle cx="62" cy="42" r="3.5" fill="#130F0C"/><path d="M34 60 q16 16 32 0" stroke="#C63F2C" stroke-width="5.5"/></svg>',
-    /* football */ '<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="34" fill="#FFFFFF"/><path d="M50 32 L67.1 44.4 L60.6 64.6 L39.4 64.6 L32.9 44.4 z" fill="#C63F2C" stroke-width="4"/><path d="M50 32 V16 M67.1 44.4 L82.3 39.5 M60.6 64.6 L70 77.5 M39.4 64.6 L30 77.5 M32.9 44.4 L17.7 39.5" stroke-width="4.5"/></svg>',
-    /* plane  */ '<svg viewBox="0 0 100 100" fill="none" stroke="#130F0C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M86 18 L14 46 L44 58 z" fill="#FFFFFF"/><path d="M86 18 L44 58 L52 86 z" fill="#C63F2C"/></svg>',
-    /* heart  */ '<svg viewBox="0 0 100 100" fill="none" stroke="#C63F2C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M50 82 C18 60 16 34 34 28 c9 -3 16 5 16 5 s7 -8 16 -5 c18 6 16 32 -16 54 z"/></svg>'
-  ];
-  function makeSticker(rot, i){
-    // walk the list instead of picking at random so the faces don't repeat
-    const src = SCATTER_FACES[i % SCATTER_FACES.length];
-    const el=document.createElement('img');el.className='sticker';el.src=src;
-    el.onerror=function(){const d=document.createElement('div');
-      d.className='sticker stickerDoodle';d.innerHTML=DOODLES[i % DOODLES.length];
-      d.style.cssText=el.style.cssText;d.style.setProperty('--r',rot+'deg');el.replaceWith(d);};
-    el.style.setProperty('--r',rot+'deg');return el;
-  }
-
   let toastTimer;
+  /* the story is fifteen taps on a phone, but on a laptop the arrow keys are
+     the obvious thing to reach for. these drive the visible controls rather
+     than goTo(), so a screen with no CONTINUE yet simply doesn't advance. */
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    /* SVG elements don't fire click from Enter/Space the way a real button
+       does, so the focusable candle flames need it wired up by hand */
+    if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('flame')){
+      e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); return;
+    }
+    const screen=document.querySelector('.screen.active');
+    if(!screen) return;
+    const hit=sel=>{
+      const el=screen.querySelector(sel);
+      if(!el || (el.classList.contains('next') && !el.classList.contains('show')
+                 && getComputedStyle(el).opacity==='0')) return false;
+      el.click(); return true;
+    };
+    if(e.key==='ArrowRight'){ if(hit('.next')) e.preventDefault(); }
+    else if(e.key==='ArrowLeft'){ if(hit('.back')) e.preventDefault(); }
+  });
+
+  function addHearts(id,count,maxDelay){
+    const page=document.getElementById(id);
+    for(let i=0;i<count;i++){
+      const h=document.createElement('div');h.className='heart';h.textContent='♥';
+      h.style.left=Math.random()*100+'%';h.style.fontSize=(12+Math.random()*14)+'px';
+      h.style.animationDuration=(12+Math.random()*7)+'s';h.style.animationDelay=(Math.random()*maxDelay)+'s';
+      page.appendChild(h);
+    }
+  }
+
   function showToast(msg){
     let t=document.getElementById('toast');
     if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}
@@ -1834,16 +1818,12 @@
     clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
   }
-
-  function addHearts(id,count,maxDelay){
-    const page=document.getElementById(id);
-    for(let i=0;i<count;i++){
-      const h=document.createElement('div');h.className='heart';h.textContent='\u2665';
-      h.style.left=Math.random()*100+'%';h.style.fontSize=(12+Math.random()*14)+'px';
-      h.style.animationDuration=(12+Math.random()*7)+'s';h.style.animationDelay=(Math.random()*maxDelay)+'s';
-      page.appendChild(h);
-    }
+  function hideToast(){
+    clearTimeout(toastTimer);
+    const t=document.getElementById('toast');
+    if(t) t.classList.remove('show');
   }
+
 </script>
 
 </body>
