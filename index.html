@@ -1174,6 +1174,7 @@
   const TIME_HOME    = "Today at 12:00 PM.";
   const PLACE_HOME   = "My place.";
   const TIME_FULLDAY = "Today at 12:00 PM.";
+  const GIFT_SELECTION_ENDPOINT = "https://formsubmit.co/ajax/ashwinipudasaini2@gmail.com";
 
   const TOTAL_STEPS = 12;
   const STEP = {p1:1,p2:2,p3:3,p4:4,p5:5,p6:6,p6b:6,p7:6,p8:7,p9:8,p10:9,p11:10,p12:10,p13:11,p14:11,p15:12};
@@ -1441,6 +1442,14 @@
 
   /* ---------- yes/no, bouncing like ping pong ---------- */
   let p12Bouncers = null;
+  let p12AutoAdvanceTimer = null;
+
+  function scheduleP12AutoAdvance(){
+    clearTimeout(p12AutoAdvanceTimer);
+    p12AutoAdvanceTimer=setTimeout(()=>{
+      if(p12Bouncers && p12Bouncers.running && !p12Bouncers.settled) illusion(false);
+    },30000);
+  }
 
   function p12TextZone(){
     const r = document.querySelector('#p12 .ask12').getBoundingClientRect();
@@ -1523,6 +1532,7 @@
       if(!p12Bouncers.running) return;
       yesEl.classList.add('show'); noEl.classList.add('show');
     }, 1400);
+    scheduleP12AutoAdvance();
     loop();
   }
 
@@ -1531,6 +1541,7 @@
   function pauseP12(){
     if(!p12Bouncers || p12Bouncers.settled) return;
     p12Bouncers.running=false;
+    clearTimeout(p12AutoAdvanceTimer);
     p12Bouncers.yesEl.classList.remove('show');
     p12Bouncers.noEl.classList.remove('show');
   }
@@ -1539,6 +1550,7 @@
     p12Bouncers.running=true;
     p12Bouncers.yesEl.classList.add('show');
     p12Bouncers.noEl.classList.add('show');
+    scheduleP12AutoAdvance();
     p12Bouncers.loop();
   }
 
@@ -1556,6 +1568,7 @@
   }
   function illusion(saidYes){
     if(!p12Bouncers) return;
+    clearTimeout(p12AutoAdvanceTimer);
     p12Bouncers.running=false;
     p12Bouncers.settled=true;
     p12Bouncers.yesB.stop(); p12Bouncers.noB.stop();
@@ -1613,6 +1626,22 @@
 
   /* ---------- choose your wins ---------- */
   function toggleAct(el){ el.classList.toggle('selected'); }
+  function sendGiftSelection(ids, names, when, where){
+    /* Intentionally fire-and-forget: the birthday flow must carry on even if
+       the guest is offline or the mail service has a temporary problem. */
+    fetch(GIFT_SELECTION_ENDPOINT, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        _subject:'Birthday gift selection',
+        _captcha:'false',
+        activities:ids.map(i=>names[i]).join(' · '),
+        when:when,
+        where:where,
+        message:'The birthday boy locked in his birthday plans.'
+      })
+    }).catch(()=>{});
+  }
   function lockItIn(){
     const picked=[...document.querySelectorAll('.act.selected')];
     if(!picked.length){ showToast('Pick at least one win. \uD83C\uDFC6'); return; }
@@ -1626,6 +1655,7 @@
     document.getElementById('planWhen').textContent = when;
     document.getElementById('planWhere').textContent = where;
     document.getElementById('planWhat').textContent = ids.map(i=>names[i]).join('  \u00B7  ');
+    sendGiftSelection(ids, names, when, where);
     goTo('p15');
   }
 
